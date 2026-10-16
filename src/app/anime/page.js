@@ -167,7 +167,7 @@ export default async function BrowseAnime({ searchParams }) {
     <main className="site-shell" id="top">
       <header className="topbar">
         <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">A</span>
+          <span className="brand-mark" aria-hidden="true">AM</span>
           <span>Ani<span className="brand-accent">Mate</span></span>
         </Link>
         <SearchBar />
@@ -235,14 +235,6 @@ export default async function BrowseAnime({ searchParams }) {
         </nav>
       </section>
 
-      <footer className="site-footer">
-        <Link className="brand footer-brand" href="/">
-          <span className="brand-mark" aria-hidden="true">A</span>
-          <span>Ani<span className="brand-accent">Mate</span></span>
-        </Link>
-        <span>Find your next anime obsession.</span>
-        <a href="#top">Back to top ↑</a>
-      </footer>
     </main>
   );
 }

@@ -4,6 +4,7 @@ import { isAnime } from "@/lib/tmdb";
 import AnimeCard from "./AnimeCard";
 import AniListCard from "./AniListCard";
 import SearchBar from "./SearchBar";
+import SpotlightCarousel from "./SpotlightCarousel";
 
 const ANILIST_API = "https://graphql.anilist.co";
 const CURRENTLY_AIRING_QUERY = `
@@ -27,7 +28,6 @@ const CURRENTLY_AIRING_QUERY = `
     }
   }
 `;
-
 const EXCLUDED_ADULT_TITLES = [
   "hentai",
   "uncensored",
@@ -92,6 +92,13 @@ const POPULAR_STARTER_TITLES = [
   "Haikyu!!",
   "Kaguya-sama: Love is War",
 ];
+const SPOTLIGHT_TITLE_ORDER = [
+  "blackclover",
+  "onepiece",
+  "naruto",
+  "demonslayerkimetsunoyaiba",
+  "jujutsukaisen",
+];
 const MORE_POPULAR_TITLES = [
   "Death Note",
   "Fullmetal Alchemist: Brotherhood",
@@ -152,9 +159,33 @@ async function getCurrentlyAiringShows() {
   if (result.errors?.length) {
     throw new Error("AniList could not load currently airing anime.");
   }
-  return (result.data?.Page?.media || [])
-    .filter((item) => item.nextAiringEpisode && isSafeAniListAnime(item))
-    .slice(0, AIRING_SERIES_LIMIT);
+  const safeAiringShows = (result.data?.Page?.media || [])
+    .filter((item) => {
+      const isBlackCloverSeason =
+        [item.title?.english, item.title?.romaji, item.title?.native]
+          .filter(Boolean)
+          .some((title) => normalizeTitle(title) === "blackcloverseason2");
+      return (
+        (item.nextAiringEpisode || isBlackCloverSeason) &&
+        isSafeAniListAnime(item)
+      );
+    });
+  const blackCloverSeason = safeAiringShows.find((item) =>
+    [item.title?.english, item.title?.romaji, item.title?.native]
+      .filter(Boolean)
+      .some((title) => normalizeTitle(title) === "blackcloverseason2")
+  );
+  const otherAiringShows = safeAiringShows.filter(
+    (item) => item.id !== blackCloverSeason?.id
+  );
+
+  return [
+    ...otherAiringShows.slice(
+      0,
+      blackCloverSeason ? AIRING_SERIES_LIMIT - 1 : AIRING_SERIES_LIMIT
+    ),
+    ...(blackCloverSeason ? [blackCloverSeason] : []),
+  ];
 }
 
 export default async function Home({ searchParams }) {
@@ -227,43 +258,46 @@ export default async function Home({ searchParams }) {
     moreShows = await getMorePopularShows(key, existingTitles);
   }
 
-  const featured = !q ? shows[0] : null;
-  const featuredTitle = featured?.name || featured?.original_name;
-  const featuredBackdrop = featured?.backdrop_path
-    ? `https://image.tmdb.org/t/p/w1280${featured.backdrop_path}`
-    : null;
+  const spotlightShows = !q
+    ? [
+        ...SPOTLIGHT_TITLE_ORDER.map((title) =>
+          shows.find((show) =>
+            normalizeTitle(show.name || show.original_name).includes(title)
+          )
+        ),
+        ...shows,
+      ]
+        .filter((show, index, allShows) =>
+          show && allShows.findIndex((candidate) => candidate?.id === show.id) === index
+        )
+        .slice(0, 5)
+        .map((show) => ({
+          id: show.id,
+          title: show.name || show.original_name,
+          overview:
+            show.overview ||
+            "A new adventure is waiting. Explore the collection and find your next favorite anime.",
+          backdrop: show.backdrop_path
+            ? `https://image.tmdb.org/t/p/w1280${show.backdrop_path}`
+            : null,
+          href: `/anime/tv/${show.id}`,
+          hasNewSeason: Boolean(show.promotedAniListSeason),
+        }))
+    : [];
 
   return (
-    <main className="site-shell" id="top">
+    <main className="site-shell home-shell" id="top">
       <header className="topbar">
         <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">A</span>
+          <span className="brand-mark" aria-hidden="true">AM</span>
           <span>Ani<span className="brand-accent">Mate</span></span>
         </Link>
         <SearchBar initialValue={q} />
+        <Link className="topbar-link my-list-link" href="/my-list">My List</Link>
         <Link className="topbar-link" href="/anime">Browse all anime <span aria-hidden="true">→</span></Link>
       </header>
 
-      {featured && (
-        <section
-          className="spotlight"
-          style={featuredBackdrop ? { "--spotlight-image": `url("${featuredBackdrop}")` } : undefined}
-          aria-label="Featured anime"
-        >
-          <div className="spotlight-content">
-            <span className="spotlight-kicker"><span className="live-dot" /> YOUR NEXT FAVORITE</span>
-            <h1>{featuredTitle}</h1>
-            <p>{featured.overview || "A new adventure is waiting. Explore the collection and find your next favorite anime."}</p>
-            <div className="spotlight-actions">
-              <Link className="button-primary" href={`/anime/tv/${featured.id}`}>
-                <span aria-hidden="true">▶</span> Start watching
-              </Link>
-              <a className="button-secondary" href="#series">Explore series <span aria-hidden="true">↓</span></a>
-            </div>
-          </div>
-          <div className="spotlight-index" aria-hidden="true"><span>01</span> / FEATURED</div>
-        </section>
-      )}
+      {spotlightShows.length > 0 && <SpotlightCarousel slides={spotlightShows} />}
 
       <section className="catalog-section">
         <div className="section-heading">
@@ -271,6 +305,11 @@ export default async function Home({ searchParams }) {
             <span className="section-eyebrow">{q ? "MATCHING YOUR SEARCH" : "POPULAR ANIME"}</span>
             <h2 id="series">{q ? "Anime series" : "Popular series"} <span className="heading-spark">✳</span></h2>
           </div>
+          {!q && (
+            <div className="section-heading-actions">
+              <Link className="section-more-link" href="/anime">View all <span aria-hidden="true">→</span></Link>
+            </div>
+          )}
         </div>
         <div className="poster-grid">
           {shows.map((s) => (
@@ -297,6 +336,9 @@ export default async function Home({ searchParams }) {
                   <span className="section-eyebrow">NEW EPISODES</span>
                   <h2 id="airing-series-title">Currently airing <span className="heading-spark">✳</span></h2>
                 </div>
+                <div className="section-heading-actions">
+                  <Link className="section-more-link" href="/anime">View all <span aria-hidden="true">→</span></Link>
+                </div>
               </div>
               <div className="poster-grid">
                 {airingShows.map((show) => <AniListCard key={show.id} item={show} />)}
@@ -309,6 +351,9 @@ export default async function Home({ searchParams }) {
                 <div>
                   <span className="section-eyebrow">MORE FAN FAVORITES</span>
                   <h2 id="more-popular-series-title">Keep exploring <span className="heading-spark">✳</span></h2>
+                </div>
+                <div className="section-heading-actions">
+                  <Link className="section-more-link" href="/anime">View all <span aria-hidden="true">→</span></Link>
                 </div>
               </div>
               <div className="poster-grid">
@@ -339,14 +384,6 @@ export default async function Home({ searchParams }) {
           </div>
         </section>
       ) : null}
-      <footer className="site-footer">
-        <Link className="brand footer-brand" href="/">
-          <span className="brand-mark" aria-hidden="true">A</span>
-          <span>Ani<span className="brand-accent">Mate</span></span>
-        </Link>
-        <span>Find your next anime obsession.</span>
-        <a href="#top">Back to top ↑</a>
-      </footer>
     </main>
   );
 }
