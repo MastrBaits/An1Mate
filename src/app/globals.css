@@ -8,6 +8,7 @@
   --muted: #f0e8e9;
   --accent: #ff4b55;
   --accent-strong: #d92b38;
+  --theme-accent: #ff454f;
   --border: rgba(255, 255, 255, 0.09);
   --font-display: "Arial", sans-serif;
 }
@@ -118,6 +119,15 @@ summary:focus-visible {
 
 .brand-accent {
   color: #ff8f96;
+}
+
+.brand-one {
+  display: inline-block;
+  color: #fff;
+  font-size: 1.3em;
+  font-weight: 900;
+  line-height: 0.8;
+  transform: translateY(0.025em);
 }
 
 .search-form {
@@ -335,6 +345,280 @@ summary:focus-visible {
   background: linear-gradient(135deg, rgba(226, 35, 48, 0.28), rgba(19, 21, 29, 0.95));
   color: #fff;
   transform: translateY(-1px);
+}
+
+.topbar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-settings {
+  position: relative;
+  z-index: 30;
+  flex: 0 0 auto;
+}
+
+.theme-settings-trigger {
+  position: relative;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 42%, #39353a);
+  border-radius: 15px;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--theme-accent) 20%, transparent), transparent 72%),
+    linear-gradient(145deg, #202024, #101012 72%);
+  color: #fff;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 5px 14px rgba(0, 0, 0, 0.3),
+    0 0 18px color-mix(in srgb, var(--theme-accent) 12%, transparent);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.theme-settings-trigger:hover,
+.theme-settings-trigger[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--theme-accent) 78%, white);
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--theme-accent) 34%, transparent), transparent 76%),
+    linear-gradient(145deg, #29282d, #111013 72%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 7px 18px rgba(0, 0, 0, 0.34),
+    0 0 24px color-mix(in srgb, var(--theme-accent) 26%, transparent);
+  transform: translateY(-2px);
+}
+
+.theme-settings-trigger:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+.theme-settings-trigger svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: color-mix(in srgb, var(--theme-accent) 34%, white);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  transition: transform 180ms ease, stroke 180ms ease;
+}
+
+.theme-settings-trigger:hover svg,
+.theme-settings-trigger[aria-expanded="true"] svg {
+  stroke: #fff;
+  transform: scale(1.08);
+}
+
+.theme-settings-indicator {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #171619;
+  border-radius: 50%;
+  background: var(--theme-accent);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--theme-accent) 65%, transparent);
+}
+
+.theme-settings-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  width: 250px;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 55%, transparent);
+  border-radius: 14px;
+  background: #100b0c;
+  color: #fff;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58), 0 0 24px color-mix(in srgb, var(--theme-accent) 18%, transparent);
+}
+
+.theme-settings-heading {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.theme-custom-picker {
+  display: grid;
+  gap: 9px;
+}
+
+.theme-picker-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ded8da;
+  font-size: 12px;
+}
+
+.theme-picker-chip {
+  width: 32px;
+  height: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  border-radius: 7px;
+  background: var(--swatch-color);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--swatch-color) 28%, transparent);
+}
+
+.theme-color-field {
+  position: relative;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 9px;
+  background:
+    linear-gradient(to top, #080809, transparent),
+    linear-gradient(to right, #fff, var(--picker-hue));
+  cursor: pointer;
+  touch-action: none;
+}
+
+.theme-color-field-cursor {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.78), 0 1px 5px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.theme-slider-label {
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  align-items: center;
+  gap: 9px;
+  color: #bcb6be;
+  font-size: 11px;
+}
+
+.theme-slider-label input[type="range"] {
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff343f, #ffdc3d, #43e35f, #35dbea, #526bff, #d04cff, #ff343f);
+  cursor: pointer;
+}
+
+.theme-slider-label input[type="range"]:not(.theme-hue-slider) {
+  background: linear-gradient(90deg, #252328, var(--theme-accent));
+}
+
+.theme-slider-label input[type="range"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  appearance: none;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #171519;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.7);
+}
+
+.theme-slider-label input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #171519;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.7);
+}
+
+.theme-slider-label input[type="range"]:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+.theme-hex-picker {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px 10px;
+  color: #ded8da;
+  font-size: 12px;
+}
+
+.theme-hex-picker > span:first-child {
+  align-self: center;
+}
+
+.theme-hex-picker input {
+  width: 94px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 42%, #39353a);
+  border-radius: 8px;
+  outline: none;
+  background: #080809;
+  color: #fff;
+  font: 600 12px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.theme-hex-picker input:focus {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent) 22%, transparent);
+}
+
+.theme-hex-picker input[aria-invalid="true"] {
+  border-color: #ff626b;
+}
+
+.theme-hex-help {
+  grid-column: 1 / -1;
+  color: #99939b;
+  font-size: 10px;
+}
+
+.theme-hex-picker input[aria-invalid="true"] + .theme-hex-help {
+  color: #ff858c;
+}
+
+.theme-color-presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  justify-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.theme-color-swatch {
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  border-radius: 50%;
+  background: var(--swatch-color);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.theme-color-swatch:hover {
+  border-color: rgba(255, 255, 255, 0.9);
+  transform: scale(1.1);
+}
+
+.theme-color-swatch[aria-pressed="true"] {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px #151316, 0 0 0 4px var(--swatch-color);
+  transform: scale(1.06);
+}
+
+.theme-color-swatch:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .section-eyebrow {
@@ -1703,9 +1987,15 @@ a.page-button:hover {
 
   .topbar {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px;
     padding-bottom: 12px;
+  }
+
+  .topbar-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 7px;
   }
 
   .brand {
@@ -1739,9 +2029,15 @@ a.page-button:hover {
 
   .topbar-link {
     justify-self: end;
-    padding: 9px 11px;
+    padding: 9px 10px;
     border-radius: 9px;
     font-size: 11px;
+  }
+
+  .theme-settings-trigger {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
   }
 
   .spotlight {
@@ -2057,8 +2353,8 @@ a.page-button:hover {
 }
 
 .home-shell {
-  --home-red: #ff454f;
-  --home-muted-red: rgba(255, 69, 79, 0.4);
+  --home-red: var(--theme-accent);
+  --home-muted-red: color-mix(in srgb, var(--theme-accent) 40%, transparent);
   width: min(1400px, calc(100% - 60px));
   padding-top: 14px;
 }
@@ -2291,16 +2587,24 @@ a.page-button:hover {
 }
 
 .home-shell .spotlight-index {
-  display: grid;
-  justify-items: end;
-  gap: 7px;
+  right: clamp(34px, 4.2vw, 56px);
+  bottom: 38px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  border-radius: 999px;
+  background: rgba(5, 5, 6, 0.68);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
   letter-spacing: normal;
 }
 
 .spotlight-controls {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
   color: rgba(255, 255, 255, 0.78);
   font-size: 12px;
   letter-spacing: 0.14em;
@@ -2308,8 +2612,8 @@ a.page-button:hover {
 
 .spotlight-controls button {
   display: grid;
-  width: 23px;
-  height: 23px;
+  width: 22px;
+  height: 22px;
   place-items: center;
   padding: 0 0 2px;
   border: 1px solid rgba(255, 117, 125, 0.48);
@@ -2332,12 +2636,12 @@ a.page-button:hover {
 .spotlight-dots {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .spotlight-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -2347,7 +2651,7 @@ a.page-button:hover {
 }
 
 .spotlight-dot-active {
-  width: 17px;
+  width: 13px;
   background: #ff5963;
   box-shadow: 0 0 8px rgba(255, 59, 69, 0.7);
 }
@@ -2448,6 +2752,254 @@ body:has(.home-shell) {
   overflow-x: clip;
 }
 
+
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline-color: color-mix(in srgb, var(--theme-accent) 70%, white);
+}
+
+.search-form:focus-within,
+.home-shell .search-form,
+.home-shell .search-form:focus-within {
+  border-color: color-mix(in srgb, var(--theme-accent) 72%, transparent);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--theme-accent) 22%, transparent), inset 0 1px rgba(255, 211, 213, 0.09);
+}
+
+.search-form button {
+  background: color-mix(in srgb, var(--theme-accent) 14%, transparent);
+  color: color-mix(in srgb, var(--theme-accent) 45%, white);
+}
+
+.search-form button:hover {
+  background: var(--theme-accent);
+}
+
+.search-results-panel {
+  border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.62), 0 0 35px color-mix(in srgb, var(--theme-accent) 12%, transparent);
+}
+
+.search-results-heading,
+.search-result-arrow,
+.search-result-placeholder {
+  color: color-mix(in srgb, var(--theme-accent) 58%, white);
+}
+
+.search-results-list {
+  scrollbar-color: color-mix(in srgb, var(--theme-accent) 62%, transparent) rgba(10, 11, 16, 0.72);
+}
+
+.search-results-list::-webkit-scrollbar-thumb,
+.filter-select-menu::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 72%, white), color-mix(in srgb, var(--theme-accent) 50%, #080808));
+}
+
+.search-result:hover,
+.search-result:focus-visible {
+  border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 13%, transparent);
+}
+
+.topbar-link {
+  border-color: color-mix(in srgb, var(--theme-accent) 34%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 18%, transparent), rgba(19, 21, 29, 0.86));
+  color: color-mix(in srgb, var(--theme-accent) 55%, white);
+}
+
+.topbar-link:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 70%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 28%, transparent), rgba(19, 21, 29, 0.95));
+}
+
+.home-shell .brand-accent,
+.home-shell .section-more-link,
+.home-shell .spotlight-kicker {
+  color: color-mix(in srgb, var(--theme-accent) 65%, white);
+}
+
+.home-shell .brand-accent {
+  text-shadow: 0 0 16px color-mix(in srgb, var(--theme-accent) 34%, transparent);
+}
+
+.home-shell .search-form {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--theme-accent) 18%, #0d0708), rgba(13, 7, 8, 0.98) 42%, color-mix(in srgb, var(--theme-accent) 10%, #10080a));
+}
+
+.home-shell .search-form:focus-within {
+  border-color: color-mix(in srgb, var(--theme-accent) 82%, white);
+  box-shadow: 0 0 21px color-mix(in srgb, var(--theme-accent) 38%, transparent), inset 0 1px rgba(255, 211, 213, 0.13);
+}
+
+.home-shell .spotlight-kicker .live-dot {
+  background: var(--theme-accent);
+  box-shadow: 0 0 13px color-mix(in srgb, var(--theme-accent) 90%, transparent);
+}
+
+.home-shell .spotlight-frame-glow {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--theme-accent) 75%, transparent));
+}
+
+.home-shell .spotlight-frame-outline {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--theme-accent) 75%, transparent));
+}
+
+.home-shell .spotlight-frame-inner {
+  stroke: color-mix(in srgb, var(--theme-accent) 65%, transparent);
+}
+
+.spotlight-controls button {
+  border-color: color-mix(in srgb, var(--theme-accent) 48%, transparent);
+}
+
+.spotlight-controls button:hover,
+.spotlight-controls button:focus-visible {
+  border-color: color-mix(in srgb, var(--theme-accent) 78%, white);
+  background: color-mix(in srgb, var(--theme-accent) 38%, #0d0506);
+}
+
+.spotlight-dot-active {
+  background: var(--theme-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--theme-accent) 70%, transparent);
+}
+
+.button-primary,
+.button-primary:hover,
+.home-shell .button-primary:hover {
+  background: var(--theme-accent);
+}
+
+.home-shell .button-primary {
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--theme-accent) 24%, transparent);
+}
+
+.browse-heading .section-eyebrow,
+.browse-count,
+.browse-filters label > span,
+.browse-filter-label,
+.filter-select-check {
+  color: var(--theme-accent);
+}
+
+.browse-heading {
+  border-color: color-mix(in srgb, var(--theme-accent) 20%, transparent);
+  background: linear-gradient(130deg, color-mix(in srgb, var(--theme-accent) 14%, transparent), rgba(19, 21, 29, 0.8) 55%);
+}
+
+.browse-filters {
+  border-color: color-mix(in srgb, var(--theme-accent) 19%, transparent);
+}
+
+.filter-select-trigger:hover,
+.filter-select[open] .filter-select-trigger,
+.filter-select[open] .filter-select-chevron {
+  border-color: color-mix(in srgb, var(--theme-accent) 58%, transparent);
+  color: color-mix(in srgb, var(--theme-accent) 65%, white);
+}
+
+.filter-select-trigger:hover,
+.filter-select[open] .filter-select-trigger {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 18%, #181014), rgba(22, 12, 14, 0.99));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 10%, transparent);
+}
+
+.filter-select-menu {
+  border-color: color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), 0 0 25px color-mix(in srgb, var(--theme-accent) 9%, transparent);
+}
+
+.filter-select-option:hover,
+.filter-select-option:focus-visible,
+.filter-select-option[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--theme-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 18%, transparent);
+}
+
+.filter-select-option[aria-selected="true"] {
+  color: color-mix(in srgb, var(--theme-accent) 58%, white);
+}
+
+.browse-filter-button,
+.page-button {
+  border-color: color-mix(in srgb, var(--theme-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 19%, transparent);
+  color: color-mix(in srgb, var(--theme-accent) 55%, white);
+}
+
+.browse-filter-button:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 68%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 30%, transparent);
+}
+
+.page-button:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 68%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 20%, transparent);
+}
+
+.empty-state > span,
+.empty-state a,
+.empty-state a:hover,
+.site-footer > a:last-child,
+.site-footer > a:last-child:hover {
+  color: var(--theme-accent);
+}
+
+.watch-shell .episode-picker,
+.watch-shell .audio-picker {
+  border-color: color-mix(in srgb, var(--theme-accent) 42%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 28%, transparent), transparent 70%),
+    #17080b;
+}
+
+.watch-shell .episode-chip:hover,
+.watch-shell .server-option:hover,
+.watch-shell .episode-chip-active,
+.watch-shell .server-option-active,
+.watch-shell .episode-picker summary:hover,
+.watch-shell .server-picker summary:hover,
+.watch-shell .episode-picker[open] summary,
+.watch-shell .server-picker[open] summary {
+  border-color: color-mix(in srgb, var(--theme-accent) 62%, transparent);
+}
+
+.watch-shell .episode-chip-active,
+.watch-shell .server-option-active,
+.watch-shell .episode-picker summary:hover,
+.watch-shell .server-picker summary:hover {
+  background: color-mix(in srgb, var(--theme-accent) 20%, #100609);
+}
+
+.watch-shell .episode-summary-title::before {
+  color: var(--theme-accent);
+}
+
+.info-shell {
+  background:
+    radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 32rem),
+    var(--background);
+}
+
+.info-tagline,
+.info-genres li {
+  color: color-mix(in srgb, var(--theme-accent) 65%, white);
+}
+
+.info-genres li {
+  background: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+}
+
+.info-watch-button {
+  border-color: color-mix(in srgb, var(--theme-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 20%, transparent);
+}
+
+.info-watch-button:hover {
+  background: color-mix(in srgb, var(--theme-accent) 32%, transparent);
+}
+
 @media (min-width: 1100px) {
   .home-shell .poster-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2478,7 +3030,7 @@ body:has(.home-shell) {
 
   .home-shell .topbar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
   }
@@ -2488,7 +3040,7 @@ body:has(.home-shell) {
     grid-row: 1;
     min-width: 0;
     gap: 7px;
-    font-size: 20px;
+    font-size: 18px;
   }
 
   .home-shell .brand-mark {
@@ -2497,24 +3049,26 @@ body:has(.home-shell) {
     font-size: 11px;
   }
 
+  .home-shell .topbar-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 5px;
+  }
+
   .home-shell .topbar-link {
-    min-height: 40px;
+    min-height: 38px;
     justify-self: stretch;
     margin: 0;
-    padding: 0 9px;
+    padding: 0 7px;
     border-radius: 9px;
-    font-size: 11px;
+    font-size: 10px;
     white-space: nowrap;
   }
 
-  .home-shell .my-list-link {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .home-shell .topbar-link:not(.my-list-link) {
-    grid-column: 3;
-    grid-row: 1;
+  .home-shell .theme-settings-trigger {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
   }
 
   .home-shell .search-form {
@@ -2563,8 +3117,10 @@ body:has(.home-shell) {
   }
 
   .home-shell .spotlight-index {
-    right: 18px;
-    bottom: 16px;
+    right: 28px;
+    bottom: 30px;
+    gap: 7px;
+    padding: 4px 6px;
   }
 
   .home-shell .catalog-section {
@@ -2599,4 +3155,357 @@ body:has(.home-shell) {
     margin-top: 3px;
     font-size: 12px;
   }
+}
+
+:root {
+  --background: color-mix(in srgb, var(--theme-accent) 4%, #080808);
+  --surface: color-mix(in srgb, var(--theme-accent) 7%, #111111);
+  --surface-raised: color-mix(in srgb, var(--theme-accent) 11%, #171717);
+  --accent: var(--theme-accent);
+  --accent-strong: color-mix(in srgb, var(--theme-accent) 72%, #080808);
+  --theme-accent-soft: color-mix(in srgb, var(--theme-accent) 14%, transparent);
+  --theme-accent-muted: color-mix(in srgb, var(--theme-accent) 40%, transparent);
+  --theme-accent-pale: color-mix(in srgb, var(--theme-accent) 65%, white);
+  --theme-accent-dark: color-mix(in srgb, var(--theme-accent) 32%, #080808);
+}
+
+body:not(:has(.home-shell)) {
+  background-image:
+    radial-gradient(ellipse at 14% 0%, color-mix(in srgb, var(--theme-accent) 10%, transparent), transparent 34rem),
+    radial-gradient(ellipse at 92% 24%, color-mix(in srgb, var(--theme-accent) 6%, transparent), transparent 34rem);
+}
+
+.brand-mark {
+  border-color: color-mix(in srgb, var(--theme-accent) 80%, transparent);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--theme-accent) 22%, transparent), inset 0 0 9px color-mix(in srgb, var(--theme-accent) 6%, transparent);
+}
+
+.brand-accent,
+.section-eyebrow,
+.spotlight-kicker,
+.live-dot,
+.section-more-link,
+.empty-state > span,
+.empty-state a,
+.browse-filters label > span,
+.browse-filter-label,
+.browse-count,
+.browse-heading .section-eyebrow {
+  color: var(--theme-accent);
+}
+
+.live-dot,
+.spotlight-dot-active {
+  background: var(--theme-accent);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline-color: var(--theme-accent-pale);
+}
+
+.search-form:focus-within,
+.home-shell .search-form,
+.home-shell .search-form:focus-within {
+  border-color: var(--theme-accent-muted);
+  box-shadow: 0 0 15px color-mix(in srgb, var(--theme-accent) 22%, transparent), inset 0 1px rgba(255, 211, 213, 0.09);
+}
+
+.home-shell .search-form {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--theme-accent) 18%, #0d0708), rgba(13, 7, 8, 0.98) 42%, color-mix(in srgb, var(--theme-accent) 10%, #10080a));
+}
+
+.home-shell .search-form:focus-within {
+  border-color: var(--theme-accent-pale);
+  box-shadow: 0 0 21px color-mix(in srgb, var(--theme-accent) 38%, transparent), inset 0 1px rgba(255, 211, 213, 0.13);
+}
+
+.search-form button {
+  background: var(--theme-accent-soft);
+  color: var(--theme-accent-pale);
+}
+
+.search-form button:hover,
+.home-shell .search-form button:hover {
+  background: var(--theme-accent);
+}
+
+.search-results-panel {
+  border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.62), 0 0 35px color-mix(in srgb, var(--theme-accent) 12%, transparent);
+}
+
+.search-results-heading,
+.search-result-arrow,
+.search-result-placeholder {
+  color: var(--theme-accent-pale);
+}
+
+.search-results-list {
+  scrollbar-color: color-mix(in srgb, var(--theme-accent) 62%, transparent) rgba(10, 11, 16, 0.72);
+}
+
+.search-results-list::-webkit-scrollbar-thumb,
+.filter-select-menu::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--theme-accent-pale), var(--theme-accent-dark));
+}
+
+.search-result:hover,
+.search-result:focus-visible {
+  border-color: color-mix(in srgb, var(--theme-accent) 30%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 13%, transparent);
+}
+
+.topbar-link {
+  border-color: color-mix(in srgb, var(--theme-accent) 34%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 18%, transparent), rgba(19, 21, 29, 0.86));
+  color: var(--theme-accent-pale);
+}
+
+.topbar-link:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 70%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 28%, transparent), rgba(19, 21, 29, 0.95));
+}
+
+.home-shell .topbar::before {
+  background:
+    radial-gradient(ellipse at 18% -35%, color-mix(in srgb, var(--theme-accent) 36%, transparent), transparent 50%),
+    radial-gradient(ellipse at 82% 0%, color-mix(in srgb, var(--theme-accent) 29%, transparent), transparent 45%),
+    linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 28%, #16080a) 0%, color-mix(in srgb, var(--theme-accent) 18%, #110709) 55%, #14080a 100%);
+  border-bottom-color: color-mix(in srgb, var(--theme-accent) 40%, transparent);
+}
+
+.home-shell .topbar-link,
+.home-shell .topbar-link:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 72%, transparent);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--theme-accent) 22%, #0d0708), rgba(13, 7, 8, 0.98) 54%, color-mix(in srgb, var(--theme-accent) 15%, #10080a));
+  box-shadow: 0 0 15px color-mix(in srgb, var(--theme-accent) 22%, transparent), inset 0 1px rgba(255, 211, 213, 0.09);
+}
+
+.home-shell .topbar-link:hover {
+  border-color: var(--theme-accent-pale);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--theme-accent) 38%, #110709), rgba(17, 7, 9, 0.98) 54%, color-mix(in srgb, var(--theme-accent) 25%, #10080a));
+  box-shadow: 0 0 21px color-mix(in srgb, var(--theme-accent) 40%, transparent), inset 0 1px rgba(255, 211, 213, 0.13);
+}
+
+.home-shell .brand-accent,
+.home-shell .section-more-link,
+.home-shell .spotlight-kicker {
+  color: var(--theme-accent-pale);
+}
+
+.home-shell .brand-accent {
+  text-shadow: 0 0 16px color-mix(in srgb, var(--theme-accent) 34%, transparent);
+}
+
+.home-shell .spotlight-kicker .live-dot,
+.home-shell .live-dot {
+  background: var(--theme-accent);
+  box-shadow: 0 0 13px color-mix(in srgb, var(--theme-accent) 90%, transparent);
+}
+
+.home-shell .spotlight-frame-glow {
+  stroke: var(--theme-accent);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--theme-accent) 75%, transparent));
+}
+
+.home-shell .spotlight-frame-outline {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--theme-accent) 75%, transparent));
+}
+
+.home-shell .spotlight-frame-inner {
+  stroke: color-mix(in srgb, var(--theme-accent) 65%, transparent);
+}
+
+.spotlight-controls button,
+.spotlight-dot {
+  border-color: color-mix(in srgb, var(--theme-accent) 50%, transparent);
+}
+
+.spotlight-controls button:hover,
+.spotlight-controls button:focus-visible {
+  border-color: var(--theme-accent-pale);
+  background: color-mix(in srgb, var(--theme-accent) 38%, #0d0506);
+  box-shadow: 0 0 11px color-mix(in srgb, var(--theme-accent) 35%, transparent);
+}
+
+.spotlight-dot-active {
+  background: var(--theme-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--theme-accent) 70%, transparent);
+}
+
+.button-primary,
+.button-primary:hover,
+.home-shell .button-primary,
+.home-shell .button-primary:hover {
+  background: var(--theme-accent);
+  color: #090909;
+}
+
+.home-shell .button-primary {
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--theme-accent) 24%, transparent);
+}
+
+.browse-heading {
+  border-color: color-mix(in srgb, var(--theme-accent) 20%, transparent);
+  background: linear-gradient(130deg, color-mix(in srgb, var(--theme-accent) 14%, transparent), rgba(19, 21, 29, 0.8) 55%);
+}
+
+.browse-filters {
+  border-color: color-mix(in srgb, var(--theme-accent) 24%, transparent);
+}
+
+.filter-select-check {
+  color: var(--theme-accent);
+}
+
+.filter-select-trigger:hover,
+.filter-select[open] .filter-select-trigger,
+.filter-select[open] .filter-select-chevron {
+  border-color: color-mix(in srgb, var(--theme-accent) 58%, transparent);
+  color: var(--theme-accent-pale);
+}
+
+.filter-select-trigger:hover,
+.filter-select[open] .filter-select-trigger {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 18%, #181014), rgba(22, 12, 14, 0.99));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 10%, transparent);
+}
+
+.filter-select-menu {
+  border-color: color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52), 0 0 25px color-mix(in srgb, var(--theme-accent) 9%, transparent);
+}
+
+.filter-select-option:hover,
+.filter-select-option:focus-visible,
+.filter-select-option[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--theme-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 18%, transparent);
+}
+
+.filter-select-option[aria-selected="true"] {
+  color: var(--theme-accent-pale);
+}
+
+.browse-filter-button,
+.page-button {
+  border-color: color-mix(in srgb, var(--theme-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 19%, transparent);
+  color: var(--theme-accent-pale);
+}
+
+.browse-filter-button:hover,
+.page-button:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 68%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 30%, transparent);
+}
+
+.watch-shell .episode-picker,
+.watch-shell .audio-picker {
+  border-color: color-mix(in srgb, var(--theme-accent) 42%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 28%, transparent), transparent 70%), #090909;
+}
+
+.watch-shell .episode-chip,
+.watch-shell .server-picker summary,
+.watch-shell .server-option {
+  border-color: color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--theme-accent) 18%, #101010), #090909);
+}
+
+.watch-shell .episode-picker summary,
+.watch-shell .server-picker summary,
+.watch-shell .episode-list,
+.watch-shell .season-selector {
+  background: color-mix(in srgb, var(--theme-accent) 4%, #090909);
+}
+
+.watch-shell .episode-chip:hover,
+.watch-shell .server-option:hover,
+.watch-shell .episode-chip-active,
+.watch-shell .server-option-active,
+.watch-shell .episode-picker summary:hover,
+.watch-shell .server-picker summary:hover,
+.watch-shell .episode-picker[open] summary,
+.watch-shell .server-picker[open] summary {
+  border-color: color-mix(in srgb, var(--theme-accent) 62%, transparent);
+}
+
+.watch-shell .episode-chip-active,
+.watch-shell .server-option-active,
+.watch-shell .episode-picker summary:hover,
+.watch-shell .server-picker summary:hover {
+  background: color-mix(in srgb, var(--theme-accent) 20%, #100609);
+}
+
+.watch-shell .episode-summary-title::before {
+  color: var(--theme-accent);
+}
+
+.info-shell {
+  background: radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 32rem), var(--background);
+}
+
+.info-tagline,
+.info-genres li {
+  color: var(--theme-accent-pale);
+}
+
+.info-genres li {
+  background: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+}
+
+.info-watch-button {
+  border-color: color-mix(in srgb, var(--theme-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 20%, transparent);
+  color: #090909;
+}
+
+.info-watch-button:hover {
+  background: color-mix(in srgb, var(--theme-accent) 32%, transparent);
+}
+
+.poster-card,
+.home-shell .poster-card {
+  border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--theme-accent) 10%, #0a0a0a), #080808);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--theme-accent) 12%, transparent), inset 0 0 10px color-mix(in srgb, var(--theme-accent) 8%, transparent);
+}
+
+.poster-card:hover,
+.poster-card:focus-within,
+.home-shell .poster-card:hover,
+.home-shell .poster-card:focus-within {
+  border-color: color-mix(in srgb, var(--theme-accent) 88%, white);
+  box-shadow: 0 0 17px color-mix(in srgb, var(--theme-accent) 26%, transparent), inset 0 0 12px color-mix(in srgb, var(--theme-accent) 12%, transparent);
+}
+
+.poster-list-button {
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 12%, #080808);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent) 22%, transparent), 0 0 12px color-mix(in srgb, var(--theme-accent) 28%, transparent);
+}
+
+.poster-list-button:hover,
+.poster-list-button:focus-visible,
+.poster-list-button-saved {
+  background: color-mix(in srgb, var(--theme-accent) 65%, #260c11);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-accent) 42%, transparent), 0 0 16px color-mix(in srgb, var(--theme-accent) 58%, transparent);
+}
+
+.poster-list-error {
+  border-color: color-mix(in srgb, var(--theme-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 12%, #110609);
+  color: var(--theme-accent-pale);
+}
+
+.empty-state > span,
+.empty-state a,
+.empty-state a:hover,
+.site-footer > a:last-child,
+.site-footer > a:last-child:hover {
+  color: var(--theme-accent);
 }

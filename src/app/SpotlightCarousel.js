@@ -44,11 +44,11 @@ export default function SpotlightCarousel({ slides }) {
             <path d="M.048 .059 H.952 C.936 .159 .931 .244 .937 .341 C.944 .45 .963 .541 .964 .638 C.966 .756 .95 .859 .929 .903 C.918 .926 .903 .941 .883 .941 H.117 C.097 .926 .082 .903 .071 .903 C.05 .859 .034 .756 .036 .638 C.037 .541 .056 .45 .063 .341 C.069 .244 .064 .159 .048 .059 Z" />
           </clipPath>
           <linearGradient id="spotlight-outline-gradient" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#ff777b" />
-            <stop offset="0.2" stopColor="#a72c33" />
-            <stop offset="0.5" stopColor="#ff5058" />
-            <stop offset="0.8" stopColor="#a72c33" />
-            <stop offset="1" stopColor="#ff777b" />
+            <stop offset="0" stopColor="color-mix(in srgb, var(--theme-accent) 65%, white)" />
+            <stop offset="0.2" stopColor="var(--theme-accent)" />
+            <stop offset="0.5" stopColor="color-mix(in srgb, var(--theme-accent) 80%, white)" />
+            <stop offset="0.8" stopColor="var(--theme-accent)" />
+            <stop offset="1" stopColor="color-mix(in srgb, var(--theme-accent) 65%, white)" />
           </linearGradient>
           <filter id="spotlight-red-blur" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="7" />

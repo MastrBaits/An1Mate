@@ -5,6 +5,7 @@ import AnimeCard from "./AnimeCard";
 import AniListCard from "./AniListCard";
 import SearchBar from "./SearchBar";
 import SpotlightCarousel from "./SpotlightCarousel";
+import ThemeSettings from "./ThemeSettings";
 
 const ANILIST_API = "https://graphql.anilist.co";
 const CURRENTLY_AIRING_QUERY = `
@@ -290,11 +291,14 @@ export default async function Home({ searchParams }) {
       <header className="topbar">
         <Link className="brand" href="/">
           <span className="brand-mark" aria-hidden="true">AM</span>
-          <span>Ani<span className="brand-accent">Mate</span></span>
+          <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
         </Link>
         <SearchBar initialValue={q} />
-        <Link className="topbar-link my-list-link" href="/my-list">My List</Link>
-        <Link className="topbar-link" href="/anime">Browse all anime <span aria-hidden="true">→</span></Link>
+        <div className="topbar-actions">
+          <Link className="topbar-link my-list-link" href="/my-list">My List</Link>
+          <Link className="topbar-link" href="/anime">Browse all anime <span aria-hidden="true">→</span></Link>
+          <ThemeSettings />
+        </div>
       </header>
 
       {spotlightShows.length > 0 && <SpotlightCarousel slides={spotlightShows} />}

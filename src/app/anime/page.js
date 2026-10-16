@@ -4,6 +4,7 @@ import AnimeCard from "../AnimeCard";
 import AniListCard from "../AniListCard";
 import FilterSelect from "./FilterSelect";
 import SearchBar from "../SearchBar";
+import ThemeSettings from "../ThemeSettings";
 import { ANILIST_GENRES, getAniListCatalogPage } from "@/lib/anilist-catalog";
 import { isAnime } from "@/lib/tmdb";
 
@@ -168,10 +169,13 @@ export default async function BrowseAnime({ searchParams }) {
       <header className="topbar">
         <Link className="brand" href="/">
           <span className="brand-mark" aria-hidden="true">AM</span>
-          <span>Ani<span className="brand-accent">Mate</span></span>
+          <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
         </Link>
         <SearchBar />
-        <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
+        <div className="topbar-actions">
+          <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
+          <ThemeSettings />
+        </div>
       </header>
 
       <form className="browse-filters" action="/anime" method="get">

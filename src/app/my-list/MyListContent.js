@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import AddToMyListButton from "../AddToMyListButton";
+import ThemeSettings from "../ThemeSettings";
 import {
   MY_LIST_UPDATED_EVENT,
   readMyList,
@@ -29,9 +30,12 @@ export default function MyListContent() {
       <header className="topbar">
         <Link className="brand" href="/">
           <span className="brand-mark" aria-hidden="true">AM</span>
-          <span>Ani<span className="brand-accent">Mate</span></span>
+          <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
         </Link>
-        <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
+        <div className="topbar-actions">
+          <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
+          <ThemeSettings />
+        </div>
       </header>
       <section className="catalog-section">
         <div className="section-heading">
