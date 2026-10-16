@@ -43,6 +43,7 @@ const RELATIONS_QUERY = `
             type
             format
             seasonYear
+            episodes
           }
         }
       }
@@ -150,7 +151,11 @@ export async function findAniListIdForSeason({
     }
   }
 
-  return { anilistId: current.id, malId: current.idMal };
+  return {
+    anilistId: current.id,
+    malId: current.idMal,
+    episodeCount: current.episodes,
+  };
 }
 
 export async function findAniListIdForMovie(titles) {

@@ -79,6 +79,7 @@ export default function EpisodePicker({
   season,
   episode,
   episodeCount,
+  episodeNumbers,
   resume,
 }) {
   const router = useRouter();
@@ -92,9 +93,13 @@ export default function EpisodePicker({
     () => ""
   );
   const progress = parseProgress(rawProgress);
-  const watchedEpisodes = progress.watched[String(currentSeason)] || [];
+  const watchedEpisodes = (progress.watched[String(currentSeason)] || []).filter(
+    (watchedEpisode) => episodeNumbers.includes(watchedEpisode)
+  );
 
   useEffect(() => {
+    if (episodeCount < 1) return;
+
     const savedProgress = parseProgress(getProgressSnapshot(storageKey));
     if (!initialized.current) {
       initialized.current = true;
@@ -102,10 +107,10 @@ export default function EpisodePicker({
         resume &&
         savedProgress.last &&
         (savedProgress.last.season !== currentSeason ||
-          savedProgress.last.episode !== currentEpisode)
+          Math.min(savedProgress.last.episode, episodeCount) !== currentEpisode)
       ) {
         router.replace(
-          `/tv/${showId}?s=${savedProgress.last.season}&e=${savedProgress.last.episode}`
+          `/tv/${showId}?s=${savedProgress.last.season}&e=${Math.min(savedProgress.last.episode, episodeCount)}`
         );
         return;
       }
@@ -130,6 +135,8 @@ export default function EpisodePicker({
   }, [
     currentEpisode,
     currentSeason,
+    episodeCount,
+    episodeNumbers,
     resume,
     router,
     showId,
@@ -142,10 +149,12 @@ export default function EpisodePicker({
     <details className="episode-picker">
       <summary>
         <span className="episode-summary-title">
-          S{season} E{episode} · Episodes
+          S{season}{episode > 0 ? ` E${episode}` : ""} · Episodes
         </span>
         <span className="episode-summary-count">
-          {watchedCount}/{episodeCount} watched
+          {episodeCount > 0
+            ? `${watchedCount}/${episodeCount} watched`
+            : "No episodes released"}
         </span>
       </summary>
       <div className="season-selector">
@@ -169,25 +178,31 @@ export default function EpisodePicker({
         </div>
       </div>
       <div className="episode-list">
-        {Array.from({ length: episodeCount }, (_, index) => index + 1).map(
-          (episodeNumber) => {
-            const isActive = episodeNumber === currentEpisode;
-            const isWatched = watchedEpisodes.includes(episodeNumber);
+        {episodeCount > 0
+          ? episodeNumbers.map(
+              (episodeNumber) => {
+                const isActive = episodeNumber === currentEpisode;
+                const isWatched = watchedEpisodes.includes(episodeNumber);
 
-            return (
-              <Link
-                key={episodeNumber}
-                href={`/tv/${showId}?s=${season}&e=${episodeNumber}`}
-                aria-current={isActive ? "page" : undefined}
-                aria-label={`Episode ${episodeNumber}${isWatched ? ", watched" : ""}${isActive ? ", current episode" : ""}`}
-                className={`episode-chip${isActive ? " episode-chip-active" : ""}${isWatched ? " episode-chip-watched" : ""}`}
-              >
-                E{episodeNumber}
-                {isWatched && <span aria-hidden="true">✓</span>}
-              </Link>
-            );
-          }
-        )}
+                return (
+                  <Link
+                    key={episodeNumber}
+                    href={`/tv/${showId}?s=${season}&e=${episodeNumber}`}
+                    aria-current={isActive ? "page" : undefined}
+                    aria-label={`Episode ${episodeNumber}${isWatched ? ", watched" : ""}${isActive ? ", current episode" : ""}`}
+                    className={`episode-chip${isActive ? " episode-chip-active" : ""}${isWatched ? " episode-chip-watched" : ""}`}
+                  >
+                    E{episodeNumber}
+                    {isWatched && <span aria-hidden="true">✓</span>}
+                  </Link>
+                );
+              }
+          )
+          : (
+            <p className="episode-empty">
+              No episodes have been released for this season yet.
+            </p>
+          )}
       </div>
     </details>
   );
