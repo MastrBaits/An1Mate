@@ -76,7 +76,7 @@ export default function SpotlightCarousel({ slides }) {
         <p>{activeSlide.overview}</p>
         <div className="spotlight-actions">
           <Link className="button-primary" href={activeSlide.href}>
-            <span aria-hidden="true">▶</span> Start watching
+            Start watching
           </Link>
           <a className="button-secondary" href="#series">
             Explore series <span aria-hidden="true">↓</span>
