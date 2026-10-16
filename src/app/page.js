@@ -290,7 +290,6 @@ export default async function Home({ searchParams }) {
     <main className="site-shell home-shell" id="top">
       <header className="topbar">
         <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">AM</span>
           <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
         </Link>
         <SearchBar initialValue={q} />

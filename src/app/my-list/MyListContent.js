@@ -29,7 +29,6 @@ export default function MyListContent() {
     <main className="site-shell my-list-shell">
       <header className="topbar">
         <Link className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">AM</span>
           <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
         </Link>
         <div className="topbar-actions">
