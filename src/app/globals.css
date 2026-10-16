@@ -1561,11 +1561,34 @@ a.page-button:hover {
 }
 
 .info-content > .back-link {
-  padding: 9px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  background: rgba(10, 11, 16, 0.52);
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 38%, transparent);
+  border-radius: 11px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--theme-accent) 16%, #111),
+    rgba(19, 21, 29, 0.88)
+  );
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color: color-mix(in srgb, var(--theme-accent) 58%, white);
   backdrop-filter: blur(10px);
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.info-content > .back-link:hover {
+  border-color: color-mix(in srgb, var(--theme-accent) 72%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--theme-accent) 26%, #111),
+    rgba(19, 21, 29, 0.96)
+  );
+  color: #fff;
+  transform: translateY(-1px);
 }
 
 .info-hero {
