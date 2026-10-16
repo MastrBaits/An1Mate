@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const STORAGE_KEY = "animate-accent-color";
-const DEFAULT_COLOR = "#ff454f";
+const DEFAULT_COLOR = "#744625";
 const PRESET_COLORS = [
   { name: "Red", value: "#ff454f" },
   { name: "Rose", value: "#f43f5e" },
@@ -230,7 +230,7 @@ export default function ThemeSettings() {
             <input
               type="text"
               value={hexDraft}
-              placeholder="#ff454f"
+              placeholder="#744625"
               maxLength={7}
               spellCheck={false}
               autoComplete="off"

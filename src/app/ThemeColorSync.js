@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const STORAGE_KEY = "animate-accent-color";
-const DEFAULT_COLOR = "#ff454f";
+const DEFAULT_COLOR = "#744625";
 
 export default function ThemeColorSync() {
   useEffect(() => {

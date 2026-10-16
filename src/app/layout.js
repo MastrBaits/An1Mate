@@ -1,8 +1,10 @@
 import "./globals.css";
 import { Arimo } from "next/font/google";
+import Script from "next/script";
 import ThemeColorSync from "./ThemeColorSync";
 
 const arimo = Arimo({ subsets: ["latin"] });
+const ENABLE_POPUNDER_ADS = true;
 
 export const metadata = {
   title: {
@@ -19,6 +21,13 @@ export default function RootLayout({ children }) {
       <body className={arimo.className}>
         <ThemeColorSync />
         {children}
+        {ENABLE_POPUNDER_ADS && (
+          <Script
+            src="https://al5sm.com/tag.min.js"
+            data-zone="12049989"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );
