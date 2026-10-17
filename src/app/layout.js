@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Arimo } from "next/font/google";
 import Script from "next/script";
 import ThemeColorSync from "./ThemeColorSync";
+import { Analytics } from "@vercel/analytics/next";
 
 const arimo = Arimo({ subsets: ["latin"] });
 const ENABLE_POPUNDER_ADS = true;
