@@ -1,4 +1,5 @@
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { Arimo } from "next/font/google";
 import Script from "next/script";
 import ThemeColorSync from "./ThemeColorSync";
@@ -21,6 +22,7 @@ export default function RootLayout({ children }) {
       <body className={arimo.className}>
         <ThemeColorSync />
         {children}
+        <Analytics />
         {ENABLE_POPUNDER_ADS && (
           <Script
             src="https://al5sm.com/tag.min.js"
