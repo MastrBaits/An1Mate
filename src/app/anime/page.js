@@ -4,6 +4,7 @@ import AnimeCard from "../AnimeCard";
 import AniListCard from "../AniListCard";
 import FilterSelect from "./FilterSelect";
 import SearchBar from "../SearchBar";
+import ProfileMenu from "../ProfileMenu";
 import ThemeSettings from "../ThemeSettings";
 import { ANILIST_GENRES, getAniListCatalogPage } from "@/lib/anilist-catalog";
 import { isAnime } from "@/lib/tmdb";
@@ -173,6 +174,7 @@ export default async function BrowseAnime({ searchParams }) {
         <SearchBar />
         <div className="topbar-actions">
           <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
+          <ProfileMenu />
           <ThemeSettings />
         </div>
       </header>

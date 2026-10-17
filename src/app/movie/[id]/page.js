@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { isAnime } from "@/lib/tmdb";
 import { findAniListIdForMovie } from "@/lib/anilist";
 import ServerPlayer from "./ServerPlayer";
+import ProfileMenu from "../../ProfileMenu";
 
 export default async function WatchMovie({ params }) {
   const { id } = await params;
@@ -30,7 +31,10 @@ export default async function WatchMovie({ params }) {
 
   return (
     <main className="watch-shell">
+      <div className="watch-navigation">
       <Link href={`/anime/movie/${id}`} className="back-link">← Back to anime details</Link>
+        <ProfileMenu />
+      </div>
 
       <header className="watch-heading">
         <span className="section-eyebrow">ANIME FILM</span>

@@ -2,76 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
-
-const PROGRESS_EVENT = "animate-watch-progress";
-
-function getProgressSnapshot(key) {
-  try {
-    return window.localStorage.getItem(key) || "";
-  } catch (error) {
-    console.warn("Could not read saved anime progress.", error);
-    return "";
-  }
-}
-
-function parseProgress(raw) {
-  if (!raw) return { last: null, watched: {} };
-
-  try {
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") {
-      throw new Error("Saved anime progress has an invalid format.");
-    }
-
-    const lastSeason = Number(parsed.last?.season);
-    const lastEpisode = Number(parsed.last?.episode);
-    const watched = {};
-    if (parsed.watched && typeof parsed.watched === "object") {
-      for (const [season, episodes] of Object.entries(parsed.watched)) {
-        const validEpisodes = Array.isArray(episodes)
-          ? episodes.map(Number).filter((episode) => Number.isInteger(episode) && episode > 0)
-          : [];
-        watched[season] = [...new Set(validEpisodes)];
-      }
-    }
-
-    return {
-      last:
-        Number.isInteger(lastSeason) &&
-        lastSeason > 0 &&
-        Number.isInteger(lastEpisode) &&
-        lastEpisode > 0
-          ? { season: lastSeason, episode: lastEpisode }
-          : null,
-      watched,
-    };
-  } catch (error) {
-    console.warn("Could not parse saved anime progress.", error);
-    return { last: null, watched: {} };
-  }
-}
-
-function subscribeToProgress(key, callback) {
-  const handleStorage = (event) => {
-    if (!event.key || event.key === key) callback();
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(PROGRESS_EVENT, callback);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(PROGRESS_EVENT, callback);
-  };
-}
-
-function saveProgress(key, progress) {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(progress));
-    window.dispatchEvent(new Event(PROGRESS_EVENT));
-  } catch (error) {
-    console.error("Could not save anime watch progress.", error);
-  }
-}
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useProfile } from "../ProfileProvider";
+import {
+  getWatchProgressSnapshot,
+  getWatchProgressStorageKey,
+  parseProgress,
+  subscribeToWatchProgress,
+  writeWatchProgress,
+} from "../watch-progress-storage";
 
 export default function EpisodePicker({
   showId,
@@ -84,12 +23,18 @@ export default function EpisodePicker({
 }) {
   const router = useRouter();
   const initialized = useRef(false);
-  const storageKey = `animate:watch-progress:${showId}`;
+  const { user, loading: profileLoading } = useProfile();
+  const [saveError, setSaveError] = useState("");
+  const userId = user?.id || null;
+  const storageKey = getWatchProgressStorageKey(
+    profileLoading ? "loading" : userId,
+    showId
+  );
   const currentSeason = Number(season);
   const currentEpisode = Number(episode);
   const rawProgress = useSyncExternalStore(
-    (callback) => subscribeToProgress(storageKey, callback),
-    () => getProgressSnapshot(storageKey),
+    (callback) => subscribeToWatchProgress(storageKey, callback),
+    () => getWatchProgressSnapshot(storageKey),
     () => ""
   );
   const progress = parseProgress(rawProgress);
@@ -98,9 +43,9 @@ export default function EpisodePicker({
   );
 
   useEffect(() => {
-    if (episodeCount < 1) return;
+    if (profileLoading || episodeCount < 1) return;
 
-    const savedProgress = parseProgress(getProgressSnapshot(storageKey));
+    const savedProgress = parseProgress(getWatchProgressSnapshot(storageKey));
     if (!initialized.current) {
       initialized.current = true;
       if (
@@ -131,16 +76,27 @@ export default function EpisodePicker({
     const lastMatches =
       savedProgress.last?.season === currentSeason &&
       savedProgress.last?.episode === currentEpisode;
-    if (!wasWatched || !lastMatches) saveProgress(storageKey, nextProgress);
+    if (!wasWatched || !lastMatches) {
+      try {
+        writeWatchProgress(showId, nextProgress, userId);
+      } catch {
+        window.setTimeout(
+          () => setSaveError("Could not save watch progress in this browser."),
+          0
+        );
+      }
+    }
   }, [
     currentEpisode,
     currentSeason,
     episodeCount,
     episodeNumbers,
+    profileLoading,
     resume,
     router,
     showId,
     storageKey,
+    userId,
   ]);
 
   const watchedCount = watchedEpisodes.length;
@@ -204,6 +160,7 @@ export default function EpisodePicker({
             </p>
           )}
       </div>
+      {saveError && <p className="episode-progress-error" role="alert">{saveError}</p>}
     </details>
   );
 }

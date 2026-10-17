@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import AddToMyListButton from "../AddToMyListButton";
+import ProfileMenu from "../ProfileMenu";
+import { useProfile } from "../ProfileProvider";
 import ThemeSettings from "../ThemeSettings";
 import {
   MY_LIST_UPDATED_EVENT,
@@ -12,9 +14,13 @@ import {
 
 export default function MyListContent() {
   const [items, setItems] = useState([]);
+  const { user, loading: profileLoading } = useProfile();
+  const userId = user?.id || null;
 
   useEffect(() => {
-    const updateItems = () => setItems(readMyList());
+    if (profileLoading) return undefined;
+
+    const updateItems = () => setItems(readMyList(userId));
     updateItems();
     window.addEventListener(MY_LIST_UPDATED_EVENT, updateItems);
     window.addEventListener("storage", updateItems);
@@ -23,7 +29,7 @@ export default function MyListContent() {
       window.removeEventListener(MY_LIST_UPDATED_EVENT, updateItems);
       window.removeEventListener("storage", updateItems);
     };
-  }, []);
+  }, [profileLoading, userId]);
 
   return (
     <main className="site-shell my-list-shell">
@@ -33,6 +39,7 @@ export default function MyListContent() {
         </Link>
         <div className="topbar-actions">
           <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
+          <ProfileMenu />
           <ThemeSettings />
         </div>
       </header>
@@ -44,7 +51,9 @@ export default function MyListContent() {
           </div>
           <Link className="section-more-link" href="/anime">Browse all anime <span aria-hidden="true">→</span></Link>
         </div>
-        {items.length ? (
+        {profileLoading ? (
+          <div className="empty-state"><p>Loading your profile list…</p></div>
+        ) : items.length ? (
           <div className="poster-grid">
             {items.map((item) => (
               <article className="poster-card" key={item.id}>

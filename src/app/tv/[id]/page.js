@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { isAnime } from "@/lib/tmdb";
 import { findAniListIdForSeason } from "@/lib/anilist";
 import EpisodePicker from "../EpisodePicker";
+import ProfileMenu from "../../ProfileMenu";
 import ServerPlayer from "../ServerPlayer";
 
 export default async function WatchTV({ params, searchParams }) {
@@ -80,7 +81,10 @@ export default async function WatchTV({ params, searchParams }) {
 
   return (
     <main className="watch-shell">
+      <div className="watch-navigation">
       <Link href={`/anime/tv/${id}`} className="back-link">← Back to anime details</Link>
+        <ProfileMenu />
+      </div>
 
       <header className="watch-heading">
         <span className="section-eyebrow">

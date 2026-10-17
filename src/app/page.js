@@ -5,6 +5,7 @@ import AnimeCard from "./AnimeCard";
 import AniListCard from "./AniListCard";
 import SearchBar from "./SearchBar";
 import SpotlightCarousel from "./SpotlightCarousel";
+import ProfileMenu from "./ProfileMenu";
 import ThemeSettings from "./ThemeSettings";
 
 const ANILIST_API = "https://graphql.anilist.co";
@@ -296,6 +297,7 @@ export default async function Home({ searchParams }) {
         <div className="topbar-actions">
           <Link className="topbar-link my-list-link" href="/my-list">My List</Link>
           <Link className="topbar-link" href="/anime">Browse all anime <span aria-hidden="true">→</span></Link>
+          <ProfileMenu />
           <ThemeSettings />
         </div>
       </header>
