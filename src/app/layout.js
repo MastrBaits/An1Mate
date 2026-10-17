@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Arimo } from "next/font/google";
 import Script from "next/script";
 import ThemeColorSync from "./ThemeColorSync";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }) {
         <ThemeColorSync />
         {children}
         <Analytics />
+        <SpeedInsights />
         {ENABLE_POPUNDER_ADS && (
           <Script
             src="https://al5sm.com/tag.min.js"
