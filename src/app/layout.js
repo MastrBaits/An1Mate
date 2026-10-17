@@ -2,6 +2,7 @@ import "./globals.css";
 import { Arimo } from "next/font/google";
 import Script from "next/script";
 import ThemeColorSync from "./ThemeColorSync";
+import { Analytics } from "@vercel/analytics/next";
 
 const arimo = Arimo({ subsets: ["latin"] });
 const ENABLE_POPUNDER_ADS = true;
@@ -21,6 +22,7 @@ export default function RootLayout({ children }) {
       <body className={arimo.className}>
         <ThemeColorSync />
         {children}
+        <Analytics />
         {ENABLE_POPUNDER_ADS && (
           <Script
             src="https://al5sm.com/tag.min.js"
