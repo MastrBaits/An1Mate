@@ -11,7 +11,7 @@ import ThemeSettings from "./ThemeSettings";
 const ANILIST_API = "https://graphql.anilist.co";
 const CURRENTLY_AIRING_QUERY = `
   query {
-    Page(page: 1, perPage: 30) {
+    Page(page: 1, perPage: 50) {
       media(
         type: ANIME,
         status: RELEASING,
@@ -77,7 +77,7 @@ function isSafeAniListAnime(item) {
   );
 }
 
-const FEATURED_SERIES_LIMIT = 20;
+const FEATURED_SERIES_LIMIT = 14;
 const POPULAR_STARTER_TITLES = [
   "Black Clover",
   "One Piece",
@@ -93,6 +93,10 @@ const POPULAR_STARTER_TITLES = [
   "Chainsaw Man",
   "Haikyu!!",
   "Kaguya-sama: Love is War",
+  "Dragon Ball Super",
+  "Fairy Tail",
+  "Bungo Stray Dogs",
+  "JoJo's Bizarre Adventure",
 ];
 const SPOTLIGHT_TITLE_ORDER = [
   "blackclover",
@@ -108,25 +112,46 @@ const MORE_POPULAR_TITLES = [
   "SPY x FAMILY",
   "Mob Psycho 100",
   "Tokyo Revengers",
-  "Code Geass",
   "Vinland Saga",
   "Blue Lock",
   "Dr. STONE",
   "The Seven Deadly Sins",
   "Black Butler",
+  "One-Punch Man",
+  "Cowboy Bebop",
+  "Steins;Gate",
+  "Cyberpunk: Edgerunners",
+  "Sword Art Online",
+  "Tokyo Ghoul",
+  "Overlord",
+  "Re:Zero - Starting Life in Another World",
+  "Assassination Classroom",
+  "Akame ga Kill!",
+  "Noragami",
+  "BOCCHI THE ROCK!",
+  "Fate/Zero",
+  "Code Geass: Lelouch of the Rebellion",
+  "Hell's Paradise",
 ];
-const AIRING_SERIES_LIMIT = 12;
+const AIRING_SERIES_LIMIT = 14;
+const MORE_SERIES_LIMIT = 14;
 
 async function findAnimeByTitle(title, key) {
-  const { data } = await axios.get("https://api.themoviedb.org/3/search/tv", {
-    params: { api_key: key, query: title, include_adult: false },
-  });
-  const normalizedTitle = normalizeTitle(title);
-  return (data.results || []).find(
-    (show) =>
-      normalizeTitle(show.name || show.original_name) === normalizedTitle &&
-      isSafeAnime(show)
-  );
+  try {
+    const { data } = await axios.get("https://api.themoviedb.org/3/search/tv", {
+      params: { api_key: key, query: title, include_adult: false },
+    });
+    const normalizedTitle = normalizeTitle(title);
+    return (data.results || []).find((show) => {
+      const showTitle = normalizeTitle(show.name || show.original_name);
+      return (
+        (showTitle === normalizedTitle || showTitle.startsWith(normalizedTitle)) &&
+        isSafeAnime(show)
+      );
+    });
+  } catch {
+    return null;
+  }
 }
 
 async function getPopularStarterShows(key) {
@@ -172,22 +197,8 @@ async function getCurrentlyAiringShows() {
         isSafeAniListAnime(item)
       );
     });
-  const blackCloverSeason = safeAiringShows.find((item) =>
-    [item.title?.english, item.title?.romaji, item.title?.native]
-      .filter(Boolean)
-      .some((title) => normalizeTitle(title) === "blackcloverseason2")
-  );
-  const otherAiringShows = safeAiringShows.filter(
-    (item) => item.id !== blackCloverSeason?.id
-  );
 
-  return [
-    ...otherAiringShows.slice(
-      0,
-      blackCloverSeason ? AIRING_SERIES_LIMIT - 1 : AIRING_SERIES_LIMIT
-    ),
-    ...(blackCloverSeason ? [blackCloverSeason] : []),
-  ];
+  return safeAiringShows;
 }
 
 export default async function Home({ searchParams }) {
@@ -215,7 +226,6 @@ export default async function Home({ searchParams }) {
       getPopularStarterShows(key),
       getCurrentlyAiringShows(),
     ]);
-    shows = shows.slice(0, FEATURED_SERIES_LIMIT);
     const blackCloverSeason = airingShows.find((show) =>
       [
         show.title?.english,
@@ -225,6 +235,18 @@ export default async function Home({ searchParams }) {
         .filter(Boolean)
         .some((title) => normalizeTitle(title) === "blackcloverseason2")
     );
+    if (blackCloverSeason) {
+      const promotedSeason = {
+        ...blackCloverSeason,
+        displayTitle: "Black Clover",
+      };
+      shows = shows.map((show) =>
+        normalizeTitle(show.name || show.original_name) === "blackclover"
+          ? { ...show, promotedAniListSeason: promotedSeason }
+          : show
+      );
+    }
+    shows = shows.slice(0, FEATURED_SERIES_LIMIT);
     const popularTitles = new Set(
       shows.map((show) => normalizeTitle(show.name || show.original_name))
     );
@@ -240,24 +262,14 @@ export default async function Home({ searchParams }) {
       )
       .filter((show) => show.id !== blackCloverSeason?.id)
       .slice(0, AIRING_SERIES_LIMIT);
-    if (blackCloverSeason) {
-        const promotedSeason = {
-          ...blackCloverSeason,
-          displayTitle: "Black Clover",
-        };
-        shows = shows.map((show) =>
-          normalizeTitle(show.name || show.original_name) === "blackclover"
-            ? { ...show, promotedAniListSeason: promotedSeason }
-            : show
-        );
-      }
     const existingTitles = [
       ...popularTitles,
       ...airingShows.flatMap((show) =>
         [show.title?.english, show.title?.romaji, show.title?.native].filter(Boolean)
       ),
     ];
-    moreShows = await getMorePopularShows(key, existingTitles);
+    const fetchedMoreShows = await getMorePopularShows(key, existingTitles);
+    moreShows = fetchedMoreShows.slice(0, MORE_SERIES_LIMIT);
   }
 
   const spotlightShows = !q
