@@ -4074,31 +4074,47 @@ summary:focus-visible {
   .topbar-actions {
     min-width: 0;
     gap: 6px;
+    align-items: center;
+  }
+
+  .topbar-link {
+    min-height: 35px;
+    height: 35px;
+    padding: 0 9px;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .profile-menu-link {
-    min-height: 42px;
-    max-width: min(142px, 36vw);
-    gap: 6px;
-    padding: 7px 9px;
+    min-height: 35px;
+    height: 35px;
+    max-width: none;
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 11px;
   }
 
   .profile-menu-avatar {
-    width: 25px;
-    height: 25px;
+    width: 22px;
+    height: 22px;
   }
 
   .profile-menu-username {
-    max-width: 78px;
+    max-width: 46px;
+    font-size: 10.5px;
   }
 
   .theme-settings-trigger {
-    width: 42px;
-    height: 42px;
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    border-radius: 10px;
   }
 
   .search-form {
-    height: 46px;
+    height: 38px;
   }
 
   .search-results-panel {
@@ -4112,42 +4128,69 @@ summary:focus-visible {
   .home-shell .topbar-actions {
     width: 100%;
     min-width: 0;
+    display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 5px;
     overflow: visible;
-    padding: 2px 1px 7px;
+    padding: 2px 0 6px;
   }
 
   .home-shell .topbar-link {
-    min-height: 44px;
+    min-height: 35px;
+    height: 35px;
     min-width: 0;
-    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    overflow: hidden;
-    padding: 0 7px;
+    padding: 0 8px;
     font-size: 11px;
-    text-overflow: ellipsis;
+    line-height: 1;
+  }
+
+  .home-shell .my-list-link {
+    flex: 0 0 auto;
+    padding: 0 9px;
+    white-space: nowrap;
+  }
+
+  .home-shell .topbar-actions > .topbar-link:not(.my-list-link) {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    padding: 0 10px;
+    font-size: 11px;
+    justify-content: center;
+    text-align: center;
   }
 
   .home-shell .profile-menu {
     min-width: 0;
-    flex: 1 1 0;
+    flex: 0 0 auto;
   }
 
   .home-shell .profile-menu-link {
-    width: 100%;
+    width: auto;
     max-width: none;
-    min-width: 0;
+    min-height: 35px;
+    height: 35px;
+    padding: 0 8px;
+    gap: 5px;
     justify-content: center;
   }
 
   .home-shell .profile-menu-username {
-    max-width: min(72px, 18vw);
+    max-width: 44px;
+    font-size: 10.5px;
   }
 
   .home-shell .theme-settings-trigger {
-    width: 44px;
-    height: 44px;
-    flex: 0 0 auto;
+    width: 35px;
+    height: 35px;
+    min-width: 35px;
+    flex: 0 0 35px;
+    border-radius: 10px;
   }
 
   .home-shell .spotlight {
@@ -4161,9 +4204,9 @@ summary:focus-visible {
 
   .home-shell .spotlight-actions .button-primary,
   .home-shell .spotlight-actions .button-secondary {
-    min-height: 46px;
-    padding: 0 14px;
-    font-size: 12px;
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 11px;
   }
 
   .poster-play,
@@ -4183,8 +4226,8 @@ summary:focus-visible {
   }
 
   .poster-list-button {
-    width: 42px;
-    height: 42px;
+    width: 32px;
+    height: 32px;
   }
 
   .poster-title {
@@ -4203,7 +4246,9 @@ summary:focus-visible {
 
   .filter-select-trigger,
   .browse-filter-button {
-    min-height: 48px;
+    min-height: 36px;
+    font-size: 11px;
+    padding: 0 10px;
   }
 
   .filter-select-menu {
@@ -4219,7 +4264,7 @@ summary:focus-visible {
 
   .pagination .page-button {
     min-width: 0;
-    min-height: 44px;
+    min-height: 36px;
     padding: 0 7px;
     font-size: 11px;
     text-align: center;
@@ -4243,7 +4288,7 @@ summary:focus-visible {
   }
 
   .info-content > .back-link {
-    min-height: 44px;
+    min-height: 36px;
   }
 
   .info-hero {
@@ -4286,7 +4331,7 @@ summary:focus-visible {
   }
 
   .info-watch-button {
-    min-height: 46px;
+    min-height: 38px;
     font-size: 12px;
   }
 
@@ -4310,14 +4355,14 @@ summary:focus-visible {
   }
 
   .watch-navigation > .back-link {
-    min-height: 44px;
+    min-height: 36px;
     flex: 1 1 180px;
     align-content: center;
     font-size: 12px;
   }
 
   .watch-navigation .profile-menu-link {
-    min-height: 44px;
+    min-height: 36px;
   }
 
   .watch-heading {
@@ -4420,7 +4465,25 @@ summary:focus-visible {
 
   .profile-primary-button,
   .profile-google-button {
-    min-height: 48px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-shell .profile-menu-username,
+  .topbar .profile-menu-username {
+    display: none;
+  }
+
+  .home-shell .profile-menu-link,
+  .topbar-actions .profile-menu-link {
+    padding: 0 6px;
+  }
+
+  .home-shell .topbar-actions > .topbar-link:not(.my-list-link) {
+    padding: 0 8px;
+    font-size: 10.5px;
   }
 }
 
@@ -4428,25 +4491,90 @@ summary:focus-visible {
   .site-shell,
   .watch-shell,
   .info-content {
-    width: calc(100% - 24px);
+    width: calc(100% - 20px);
   }
 
   .topbar-actions {
     gap: 4px;
   }
 
+  .topbar-link {
+    min-height: 32px;
+    height: 32px;
+    padding: 0 6px;
+    font-size: 10px;
+  }
+
   .profile-menu-link {
-    max-width: 112px;
-    padding: 6px 7px;
+    min-height: 32px;
+    height: 32px;
+    max-width: none;
+    padding: 0 5px;
+    font-size: 10px;
   }
 
   .profile-menu-username {
-    max-width: 48px;
+    display: none;
+  }
+
+  .home-shell .topbar-actions {
+    gap: 4px;
+    padding: 2px 0 5px;
   }
 
   .home-shell .topbar-link {
-    padding: 0 9px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 6px;
     font-size: 10px;
+  }
+
+  .home-shell .my-list-link {
+    padding: 0 7px;
+  }
+
+  .home-shell .topbar-actions > .topbar-link:not(.my-list-link) {
+    padding: 0 7px;
+    font-size: 10px;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .home-shell .profile-menu {
+    flex: 0 0 auto;
+  }
+
+  .home-shell .profile-menu-link {
+    min-height: 32px;
+    height: 32px;
+    max-width: none;
+    gap: 4px;
+    padding: 0 5px;
+  }
+
+  .home-shell .profile-menu-username {
+    display: none;
+  }
+
+  .home-shell .theme-settings-trigger {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    flex: 0 0 32px;
+    border-radius: 9px;
+  }
+
+  .home-shell .spotlight-actions .button-primary,
+  .home-shell .spotlight-actions .button-secondary {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 10.5px;
+  }
+
+  .poster-list-button {
+    width: 30px;
+    height: 30px;
   }
 
   .info-hero {
@@ -4464,6 +4592,7 @@ summary:focus-visible {
   }
 
   .pagination .page-button {
+    min-height: 32px;
     padding: 0 4px;
     font-size: 10px;
   }
