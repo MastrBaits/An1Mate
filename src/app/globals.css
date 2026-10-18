@@ -118,12 +118,12 @@ summary:focus-visible {
 
 .site-shell,
 .watch-shell {
-  width: min(1240px, calc(100% - 64px));
+  width: min(1560px, calc(100% - 64px));
   margin: 0 auto;
 }
 
 .site-shell {
-  padding: 24px 0 38px;
+  padding: 16px 0 38px;
 }
 
 .topbar {
@@ -2748,14 +2748,14 @@ a.page-button:hover {
 .home-shell {
   --home-red: var(--theme-accent);
   --home-muted-red: color-mix(in srgb, var(--theme-accent) 40%, transparent);
-  width: min(1400px, calc(100% - 60px));
-  padding-top: 14px;
+  width: min(1560px, calc(100% - 60px));
+  padding-top: 10px;
 }
 
 .home-shell .topbar {
-  min-height: 72px;
-  gap: clamp(16px, 2vw, 28px);
-  padding: 9px 0 13px;
+  min-height: 56px;
+  gap: clamp(14px, 1.8vw, 24px);
+  padding: 6px 0 10px;
   border-color: rgba(255, 91, 101, 0.34);
   isolation: isolate;
 }
@@ -2763,7 +2763,7 @@ a.page-button:hover {
 .home-shell .topbar::before {
   position: absolute;
   z-index: -1;
-  top: -14px;
+  top: -10px;
   bottom: -1px;
   left: 50%;
   width: 100vw;
@@ -2778,29 +2778,29 @@ a.page-button:hover {
 }
 
 .home-shell .brand {
-  gap: 13px;
+  gap: 10px;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 34px;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.05em;
   text-shadow: 0 2px 16px rgba(255, 51, 64, 0.2);
 }
 
 .home-shell .brand-mark {
   position: relative;
   display: none;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   place-items: center;
   border: 1px solid rgba(255, 108, 117, 0.88);
-  border-radius: 13px;
+  border-radius: 11px;
   background:
     radial-gradient(circle at 50% 0%, rgba(255, 74, 84, 0.3), transparent 61%),
     linear-gradient(145deg, #281013 0%, #0d0809 58%, #030303 100%);
   box-shadow: 0 0 0 3px rgba(224, 38, 49, 0.09), 0 0 24px rgba(235, 48, 59, 0.38), inset 0 1px rgba(255, 220, 222, 0.22), inset 0 -8px 14px rgba(0, 0, 0, 0.42);
   color: #fff;
   font-family: Arial, sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: -0.12em;
   text-shadow: 0 1px 2px #000, 0 0 8px rgba(255, 255, 255, 0.65);
@@ -2822,8 +2822,8 @@ a.page-button:hover {
 }
 
 .home-shell .search-form {
-  width: min(590px, 50vw);
-  height: 48px;
+  width: min(540px, 46vw);
+  height: 40px;
   border-color: rgba(255, 114, 122, 0.72);
   background:
     linear-gradient(110deg, rgba(76, 16, 21, 0.94), rgba(13, 7, 8, 0.98) 42%, rgba(39, 10, 14, 0.96));
@@ -2836,15 +2836,15 @@ a.page-button:hover {
 }
 
 .home-shell .search-form input {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .home-shell .search-form button {
-  width: 36px;
-  flex: 0 0 36px;
+  width: 34px;
+  flex: 0 0 34px;
   padding: 0;
   background: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23aaa7ad' stroke-width='1.8' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23aaa7ad' stroke-width='1.8' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E");
   background-position: center;
   background-repeat: no-repeat;
   color: #bcb9bf;
@@ -2859,17 +2859,17 @@ a.page-button:hover {
 .home-shell .topbar-link {
   position: relative;
   display: inline-flex;
-  min-height: 44px;
+  min-height: 38px;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 0 16px;
+  gap: 6px;
+  padding: 0 14px;
   border: 1px solid rgba(255, 92, 103, 0.72);
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(96, 19, 27, 0.94), rgba(19, 7, 9, 0.98) 68%, rgba(50, 10, 15, 0.96));
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px rgba(255, 211, 213, 0.11), 0 0 12px rgba(255, 49, 59, 0.14);
   color: #fff6f6;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease, transform 160ms ease;
@@ -2883,9 +2883,9 @@ a.page-button:hover {
 }
 
 .home-shell .spotlight {
-  height: clamp(380px, 34vw, 470px);
+  height: clamp(330px, 24vw, 395px);
   min-height: 0;
-  margin-top: 16px;
+  margin-top: 14px;
   overflow: visible;
   border: 0;
   border-radius: 0;
@@ -2941,8 +2941,8 @@ a.page-button:hover {
 .home-shell .spotlight-content {
   position: relative;
   z-index: 2;
-  width: min(700px, 78%);
-  padding: 42px clamp(28px, 6vw, 72px);
+  width: min(640px, 72%);
+  padding: 30px clamp(28px, 4.5vw, 56px);
   box-sizing: border-box;
   max-height: 100%;
   animation: spotlight-content-enter 280ms ease-out both;
@@ -2955,7 +2955,7 @@ a.page-button:hover {
 
 .home-shell .spotlight-kicker {
   color: #ffb2b6;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.16em;
 }
 
@@ -2972,20 +2972,24 @@ a.page-button:hover {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 600;
   letter-spacing: -0.045em;
-  font-size: clamp(38px, 5.4vw, 62px);
+  font-size: clamp(32px, 3.4vw, 48px);
 }
 
-.home-shell .spotlight-actions .button-primary {
-  font-size: 15px;
+.home-shell .spotlight-actions .button-primary,
+.home-shell .spotlight-actions .button-secondary {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+  border-radius: 999px;
 }
 
 .home-shell .spotlight-index {
-  right: clamp(34px, 4.2vw, 56px);
-  bottom: 38px;
+  right: clamp(28px, 3.5vw, 48px);
+  bottom: 26px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 8px;
+  gap: 8px;
+  padding: 4px 7px;
   border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, transparent);
   border-radius: 999px;
   background: rgba(5, 5, 6, 0.68);
@@ -3075,11 +3079,11 @@ a.page-button:hover {
 }
 
 .home-shell .catalog-section {
-  margin-top: 25px;
+  margin-top: 18px;
 }
 
 .home-shell .section-heading {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .home-shell .section-eyebrow {
@@ -3089,7 +3093,7 @@ a.page-button:hover {
 .home-shell .section-heading h2 {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(24px, 2.6vw, 30px);
+  font-size: clamp(20px, 1.8vw, 24px);
   font-weight: 600;
   letter-spacing: -0.035em;
 }
@@ -3109,8 +3113,8 @@ a.page-button:hover {
 }
 
 .home-shell .poster-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 16px 11px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px 10px;
 }
 
 .home-shell .poster-art {
@@ -3125,14 +3129,17 @@ a.page-button:hover {
 }
 
 .home-shell .poster-title {
-  margin-top: 8px;
+  margin-top: 6px;
   color: #e9e6e9;
-  font-size: 17px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .home-shell .poster-meta {
-  margin-top: 4px;
-  font-size: 16px;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: #9c97a2;
 }
 
 .home-shell .site-footer {
@@ -3393,25 +3400,31 @@ summary:focus-visible {
   background: color-mix(in srgb, var(--theme-accent) 32%, transparent);
 }
 
-@media (min-width: 1100px) {
-  .home-shell .poster-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1450px) {
+@media (min-width: 1180px) {
   .home-shell .poster-grid {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 850px) {
+@media (max-width: 1179px) and (min-width: 980px) {
+  .home-shell .poster-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 979px) and (min-width: 780px) {
+  .home-shell .poster-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 779px) and (min-width: 601px) {
   .home-shell .poster-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .home-shell .spotlight {
-    height: 390px;
+    height: 340px;
   }
 }
 
