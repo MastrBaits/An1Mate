@@ -27,7 +27,9 @@ import {
 const ProfileContext = createContext(null);
 
 function getErrorMessage(error, fallback) {
-  return error instanceof Error ? error.message : fallback;
+  if (error instanceof Error) return error.message;
+  if (error && typeof error.message === "string") return error.message;
+  return fallback;
 }
 
 async function hydrateProfileData(client, user) {
@@ -89,6 +91,7 @@ async function hydrateProfileData(client, user) {
 
 export function ProfileProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(isSupabaseConfigured());
   const [authError, setAuthError] = useState("");
   const [syncError, setSyncError] = useState("");
@@ -97,6 +100,7 @@ export function ProfileProvider({ children }) {
   const activeUserId = useRef(undefined);
   const sessionRequest = useRef(0);
   const currentUser = useRef(null);
+  const currentProfile = useRef(null);
   const isLoading = useRef(isSupabaseConfigured());
 
   const applySession = useCallback(
@@ -108,6 +112,8 @@ export function ProfileProvider({ children }) {
       activeUserId.current = nextUserId;
       const request = ++sessionRequest.current;
       currentUser.current = nextUser;
+      currentProfile.current = null;
+      setProfile(null);
       isLoading.current = Boolean(nextUser);
       setUser(nextUser);
       setAuthError("");
@@ -121,6 +127,16 @@ export function ProfileProvider({ children }) {
 
       try {
         await hydrateProfileData(supabaseRef.current, nextUser);
+        const { data, error } = await supabaseRef.current
+          .from("profiles")
+          .select("username, avatar_url")
+          .eq("user_id", nextUser.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (request === sessionRequest.current) {
+          currentProfile.current = data;
+          setProfile(data);
+        }
       } catch (error) {
         if (request === sessionRequest.current) {
           setSyncError(
@@ -304,9 +320,63 @@ export function ProfileProvider({ children }) {
     if (error) throw error;
   }, [supabase]);
 
+  const saveProfile = useCallback(
+    async (username, avatarFile) => {
+      const signedInUser = currentUser.current;
+      if (!supabase || !signedInUser) {
+        throw new Error("Sign in before editing your profile.");
+      }
+
+      let avatarUrl = currentProfile.current?.avatar_url || null;
+      if (avatarFile) {
+        const { error: uploadError } = await supabase.storage
+          .from("avatars")
+          .upload(`${signedInUser.id}/avatar`, avatarFile, {
+            cacheControl: "3600",
+            contentType: avatarFile.type,
+            upsert: true,
+          });
+        if (uploadError?.code === "BucketNotFound") {
+          throw new Error(
+            "The avatars bucket is missing. Run supabase/migrations/20261018000000_create_user_profiles.sql in the Supabase SQL Editor for this project."
+          );
+        }
+        if (uploadError) throw uploadError;
+        avatarUrl = supabase.storage
+          .from("avatars")
+          .getPublicUrl(`${signedInUser.id}/avatar`).data.publicUrl
+          .concat(`?v=${Date.now()}`);
+      }
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .upsert(
+          {
+            user_id: signedInUser.id,
+            username: username.trim(),
+            avatar_url: avatarUrl,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" }
+        )
+        .select("username, avatar_url")
+        .single();
+      if (error?.code === "23505") {
+        throw new Error("That username is already taken.");
+      }
+      if (error) throw error;
+
+      currentProfile.current = data;
+      setProfile(data);
+      return data;
+    },
+    [supabase]
+  );
+
   const value = useMemo(
     () => ({
       user,
+      profile,
       loading,
       authError,
       syncError,
@@ -316,14 +386,17 @@ export function ProfileProvider({ children }) {
       signInWithEmail,
       signUpWithEmail,
       signOut,
+      saveProfile,
     }),
     [
       authError,
       loading,
+      profile,
       signInWithEmail,
       signInWithGoogle,
       signOut,
       signUpWithEmail,
+      saveProfile,
       syncError,
       user,
     ]

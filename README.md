@@ -11,9 +11,10 @@ saved data of its own.
 1. Create a Supabase project and copy its project URL and publishable/anon key
    into `.env.local`, following the names in `.env.example`. Never use a
    service-role key in the browser.
-2. Run `supabase/migrations/20261017000000_create_profile_data.sql` in the
-   Supabase SQL Editor. The tables use row-level security so each signed-in
-   user can only access their own records.
+2. Run both SQL migrations in `supabase/migrations/`, in timestamp order, in the
+   Supabase SQL Editor. The tables use row-level security so users can only
+   access their own records. The profile migration also creates the public
+   avatar bucket with per-user upload restrictions.
 3. In Supabase Auth, enable email/password sign-in. To enable Gmail/Google
    sign-in, enable the Google provider and add its client ID and secret from
    Google Cloud. Set the provider callback URL in Google to your project's

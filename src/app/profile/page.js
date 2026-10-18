@@ -1,14 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ProfileMenu from "../ProfileMenu";
 import { useProfile } from "../ProfileProvider";
 import ThemeSettings from "../ThemeSettings";
 
+function getSuggestedUsername(user, profile) {
+  if (!user) return "";
+
+  const suggestion =
+    profile?.username ||
+    user.user_metadata?.user_name ||
+    user.user_metadata?.full_name ||
+    user.email?.split("@")[0] ||
+    "";
+  const normalizedSuggestion = (typeof suggestion === "string" ? suggestion : "")
+    .replace(/[^A-Za-z0-9_]/g, "_")
+    .slice(0, 24);
+  return normalizedSuggestion.length >= 3
+    ? normalizedSuggestion
+    : `user_${user.id.slice(0, 8)}`;
+}
+
+function getErrorMessage(error, fallback) {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error.message === "string") return error.message;
+  return fallback;
+}
+
 export default function ProfilePage() {
   const {
     user,
+    profile,
     loading,
     authError,
     syncError,
@@ -18,12 +42,31 @@ export default function ProfilePage() {
     signInWithEmail,
     signUpWithEmail,
     signOut,
+    saveProfile,
   } = useProfile();
   const [mode, setMode] = useState("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [usernameDraft, setUsernameDraft] = useState(null);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const suggestedUsername = getSuggestedUsername(user, profile);
+  const username =
+    usernameDraft && usernameDraft.userId === user?.id
+      ? usernameDraft.value
+      : suggestedUsername;
+
+  useEffect(
+    () => () => {
+      if (avatarPreview.startsWith("blob:")) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    },
+    [avatarPreview]
+  );
 
   async function handleEmailSubmit(event) {
     event.preventDefault();
@@ -72,10 +115,57 @@ export default function ProfilePage() {
     setAuthError("");
     try {
       await signOut();
+      setUsernameDraft(null);
+      setAvatarFile(null);
+      setAvatarPreview("");
       setMessage("You have been signed out.");
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : "Could not sign out.");
+      setAuthError(getErrorMessage(error, "Could not sign out."));
     }
+  }
+
+  async function handleProfileSubmit(event) {
+    event.preventDefault();
+    setAuthError("");
+    setMessage("");
+    setProfileBusy(true);
+
+    try {
+      await saveProfile(username, avatarFile);
+      setAvatarFile(null);
+      setAvatarPreview("");
+      setMessage("Your profile has been saved.");
+    } catch (error) {
+      setAuthError(getErrorMessage(error, "Could not save your profile."));
+    } finally {
+      setProfileBusy(false);
+    }
+  }
+
+  function handleAvatarChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+      setAuthError("Choose a JPG, PNG, WebP, or GIF image.");
+      setAvatarFile(null);
+      setAvatarPreview("");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAuthError("Your profile picture must be 5 MB or smaller.");
+      setAvatarFile(null);
+      setAvatarPreview("");
+      event.target.value = "";
+      return;
+    }
+
+    setAuthError("");
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+    event.target.value = "";
   }
 
   return (
@@ -108,6 +198,56 @@ export default function ProfilePage() {
             <p className="profile-email">{user.email}</p>
             <p>Your watched episodes and saved list are linked to this account.</p>
             {syncError && <p className="profile-error" role="alert">{syncError}</p>}
+            <form className="profile-form profile-edit-form" onSubmit={handleProfileSubmit}>
+              <label htmlFor="profile-username">Username</label>
+              <input
+                id="profile-username"
+                type="text"
+                autoComplete="username"
+                minLength={3}
+                maxLength={24}
+                pattern="[A-Za-z0-9_]{3,24}"
+                title="Use 3–24 letters, numbers, or underscores."
+                value={username}
+                onChange={(event) =>
+                  setUsernameDraft({ userId: user.id, value: event.target.value })
+                }
+                required
+              />
+              <p className="profile-field-hint">
+                Use 3–24 letters, numbers, or underscores. Usernames are unique.
+              </p>
+              <label htmlFor="profile-avatar">Profile picture</label>
+              <div className="profile-avatar-editor">
+                <span
+                  className="profile-avatar profile-avatar-large"
+                  role="img"
+                  aria-label="Profile picture preview"
+                  style={{
+                    backgroundImage: avatarPreview || profile?.avatar_url
+                      ? `url("${avatarPreview || profile.avatar_url}")`
+                      : undefined,
+                  }}
+                >
+                  {!avatarPreview && !profile?.avatar_url &&
+                    (username.trim().charAt(0).toUpperCase() || "?")}
+                </span>
+                <input
+                  id="profile-avatar"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleAvatarChange}
+                />
+              </div>
+              <p className="profile-field-hint">JPG, PNG, WebP, or GIF. Maximum 5 MB.</p>
+              <button
+                className="profile-primary-button"
+                type="submit"
+                disabled={profileBusy || username.trim().length < 3}
+              >
+                {profileBusy ? "Saving…" : "Save profile"}
+              </button>
+            </form>
             <button
               className="profile-primary-button"
               type="button"
