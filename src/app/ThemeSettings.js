@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { applyAccentColor } from "./theme-color";
 
 const STORAGE_KEY = "animate-accent-color";
 const DEFAULT_COLOR = "#744625";
@@ -20,7 +21,7 @@ const PRESET_COLORS = [
 ];
 
 function applyColor(color) {
-  document.documentElement.style.setProperty("--theme-accent", color);
+  applyAccentColor(color);
 }
 
 function hexToHsv(hex) {
