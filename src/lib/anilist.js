@@ -62,11 +62,7 @@ function normalizeTitle(title) {
 async function queryAniList(query, variables) {
   const response = await fetch(ANILIST_API, {
     method: "POST",
-<<<<<<< HEAD
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-=======
    headers: { "Content-Type": "application/json", Accept: "application/json", "User-Agent": "An1Mate/1.0" },   
->>>>>>> e5d275f (first commit)
     body: JSON.stringify({ query, variables }),
     cache: "no-store",
   });
