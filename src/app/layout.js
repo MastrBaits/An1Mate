@@ -6,7 +6,7 @@ import { ProfileProvider } from "./ProfileProvider";
 import ThemeColorSync from "./ThemeColorSync";
 
 const arimo = Arimo({ subsets: ["latin"] });
-const ENABLE_POPUNDER_ADS = true;
+const ENABLE_POPUNDER_ADS = false;
 
 export const metadata = {
   title: {
