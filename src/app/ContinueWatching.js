@@ -12,25 +12,34 @@ import {
 
 export default function ContinueWatching() {
   const { user, loading } = useProfile();
-  const [progressEntries, setProgressEntries] = useState([]);
+  const userId = user?.id || null;
+  const [progressState, setProgressState] = useState({
+    userId: null,
+    entries: [],
+  });
   const [items, setItems] = useState([]);
   const [loadError, setLoadError] = useState("");
+  const progressEntries =
+    progressState.userId === userId ? progressState.entries : [];
+  const currentLoadError =
+    progressState.userId === userId ? loadError : "";
 
   useEffect(() => {
-    if (loading) return undefined;
+    if (loading || !userId) return undefined;
 
     const refreshProgress = () => {
       try {
-        const entries = readStoredWatchProgress(user?.id || null)
+        const entries = readStoredWatchProgress(userId)
           .filter((entry) => entry.progress.last)
           .sort((a, b) =>
             (b.progress.updatedAt || "").localeCompare(a.progress.updatedAt || "")
           )
           .slice(0, 8);
-        setProgressEntries(entries);
+        setProgressState({ userId, entries });
         setLoadError("");
       } catch (error) {
         console.error("Could not load Continue Watching progress.", error);
+        setProgressState({ userId, entries: [] });
         setLoadError("Your watch progress could not be loaded.");
       }
     };
@@ -43,12 +52,17 @@ export default function ContinueWatching() {
       window.removeEventListener(WATCH_PROGRESS_EVENT, refreshProgress);
       window.removeEventListener("storage", refreshProgress);
     };
-  }, [loading, user?.id]);
+  }, [loading, userId]);
 
   useEffect(() => {
-    if (progressEntries.length === 0) {
+    if (
+      !userId ||
+      progressState.userId !== userId ||
+      progressState.entries.length === 0
+    ) {
       return undefined;
     }
+    const entries = progressState.entries;
 
     const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY;
     if (!apiKey) {
@@ -59,7 +73,7 @@ export default function ContinueWatching() {
     const controller = new AbortController();
     const loadTitles = async () => {
       const results = await Promise.all(
-        progressEntries.map(async (entry) => {
+        entries.map(async (entry) => {
           if (!/^\d+$/.test(entry.media_id)) return null;
 
           try {
@@ -91,7 +105,7 @@ export default function ContinueWatching() {
         const loadedItems = results.filter(Boolean);
         setItems(loadedItems);
         setLoadError(
-          loadedItems.length < progressEntries.length
+          loadedItems.length < entries.length
             ? "Some saved titles could not be loaded."
             : ""
         );
@@ -100,12 +114,12 @@ export default function ContinueWatching() {
 
     void loadTitles();
     return () => controller.abort();
-  }, [progressEntries]);
+  }, [progressState, userId]);
 
   const visibleItems = items.filter((item) =>
     progressEntries.some((entry) => entry.media_id === item.media_id)
   );
-  if (loading || (!visibleItems.length && !loadError)) return null;
+  if (loading || !userId || (!visibleItems.length && !currentLoadError)) return null;
 
   return (
     <section
@@ -156,7 +170,9 @@ export default function ContinueWatching() {
           })}
         </div>
       )}
-      {loadError && <p className="continue-watching-error" role="status">{loadError}</p>}
+      {currentLoadError && (
+        <p className="continue-watching-error" role="status">{currentLoadError}</p>
+      )}
     </section>
   );
 }

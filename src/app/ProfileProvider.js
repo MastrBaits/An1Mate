@@ -27,8 +27,16 @@ import {
 const ProfileContext = createContext(null);
 
 function getErrorMessage(error, fallback) {
-  if (error instanceof Error) return error.message;
-  if (error && typeof error.message === "string") return error.message;
+  const message =
+    error instanceof Error
+      ? error.message
+      : error && typeof error.message === "string"
+        ? error.message
+        : "";
+  if (/column\s+profiles\.xp\s+does not exist|could not find[^.]*\bxp\b[^.]*profiles/i.test(message)) {
+    return "Your Supabase profile database is missing XP support. Run supabase/migrations/20261101000000_add_episode_xp_leaderboard.sql in the Supabase SQL Editor.";
+  }
+  if (message) return message;
   return fallback;
 }
 
@@ -364,7 +372,9 @@ export function ProfileProvider({ children }) {
       if (error?.code === "23505") {
         throw new Error("That username is already taken.");
       }
-      if (error) throw error;
+      if (error) {
+        throw new Error(getErrorMessage(error, "Could not save your profile."));
+      }
 
       currentProfile.current = data;
       setProfile(data);
@@ -401,7 +411,11 @@ export function ProfileProvider({ children }) {
         .select("username, avatar_url, xp")
         .eq("user_id", signedInUser.id)
         .single();
-      if (profileError) throw profileError;
+      if (profileError) {
+        throw new Error(
+          getErrorMessage(profileError, "Could not refresh your profile.")
+        );
+      }
 
       currentProfile.current = updatedProfile;
       setProfile(updatedProfile);

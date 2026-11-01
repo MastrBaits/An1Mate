@@ -4,7 +4,8 @@ Profiles use Supabase Auth for Google and email/password sign-in. Watched
 episodes and My List are stored per Supabase user and synced across devices.
 Signed-out watch history and list data continue to use this browser's local
 storage; the first sign-in imports that local data when the new account has no
-saved data of its own.
+saved data of its own. Continue Watching is shown only while signed in and only
+uses the active account's saved episode progress.
 
 ## Configure Supabase
 

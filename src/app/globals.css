@@ -9,7 +9,7 @@
   --accent: #ffffff;
   --accent-strong: #d8d8d8;
   --theme-accent: #ffffff;
-  --theme-accent-foreground: #ffffff;
+  --theme-accent-foreground: #111111;
   --border: rgba(255, 255, 255, 0.09);
   --font-display: "Arial", sans-serif;
 }
