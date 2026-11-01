@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isAnime } from "@/lib/tmdb";
 import { findAniListIdForMovie } from "@/lib/anilist";
+import AnimeComments from "../../anime/AnimeComments";
 import ServerPlayer from "./ServerPlayer";
-import ProfileMenu from "../../ProfileMenu";
 
 export default async function WatchMovie({ params }) {
   const { id } = await params;
@@ -32,14 +32,12 @@ export default async function WatchMovie({ params }) {
   return (
     <main className="watch-shell">
       <div className="watch-navigation">
-      <Link href={`/anime/movie/${id}`} className="back-link">← Back to anime details</Link>
-        <ProfileMenu />
+        <Link href={`/anime/movie/${id}`} className="back-link">← Back to anime details</Link>
       </div>
 
       <header className="watch-heading">
         <span className="section-eyebrow">ANIME FILM</span>
         <h1>{movie.title}</h1>
-        {movie.overview && <p>{movie.overview}</p>}
       </header>
 
       <ServerPlayer
@@ -47,6 +45,7 @@ export default async function WatchMovie({ params }) {
         animeId={animeId}
         animeLookupError={animeLookupError}
       />
+      <AnimeComments animeId={`tmdb:movie:${id}`} animeTitle={movie.title} />
     </main>
   );
 }

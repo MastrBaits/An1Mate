@@ -4,9 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import AddToMyListButton from "../AddToMyListButton";
-import ProfileMenu from "../ProfileMenu";
 import { useProfile } from "../ProfileProvider";
-import ThemeSettings from "../ThemeSettings";
 import {
   MY_LIST_UPDATED_EVENT,
   readMyList,
@@ -33,16 +31,6 @@ export default function MyListContent() {
 
   return (
     <main className="site-shell my-list-shell">
-      <header className="topbar">
-        <Link className="brand" href="/">
-          <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
-        </Link>
-        <div className="topbar-actions">
-          <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
-          <ProfileMenu />
-          <ThemeSettings />
-        </div>
-      </header>
       <section className="catalog-section">
         <div className="section-heading">
           <div>

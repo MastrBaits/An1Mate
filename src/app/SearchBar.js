@@ -2,7 +2,22 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+function subscribeToLocation(callback) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+function getLocationQuery() {
+  return window.location.pathname === "/"
+    ? new URLSearchParams(window.location.search).get("q") || ""
+    : "";
+}
+
+function getServerLocationQuery() {
+  return "";
+}
 
 function AnimeSearchResult({ item, onSelect }) {
   return (
@@ -39,7 +54,16 @@ function AnimeSearchResult({ item, onSelect }) {
 }
 
 export default function SearchBar({ initialValue = "" }) {
-  const [query, setQuery] = useState(initialValue);
+  const locationQuery = useSyncExternalStore(
+    subscribeToLocation,
+    getLocationQuery,
+    getServerLocationQuery
+  );
+  const [queryDraft, setQueryDraft] = useState(null);
+  const query =
+    queryDraft?.source === locationQuery
+      ? queryDraft.value
+      : initialValue || locationQuery;
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
@@ -115,7 +139,9 @@ export default function SearchBar({ initialValue = "" }) {
         id="anime-search"
         name="q"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) =>
+          setQueryDraft({ source: locationQuery, value: event.target.value })
+        }
         placeholder="Search anime..."
         autoComplete="off"
         role="combobox"

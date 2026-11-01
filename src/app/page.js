@@ -3,15 +3,13 @@ import Link from "next/link";
 import { isAnime } from "@/lib/tmdb";
 import AnimeCard from "./AnimeCard";
 import AniListCard from "./AniListCard";
-import SearchBar from "./SearchBar";
+import ContinueWatching from "./ContinueWatching";
 import SpotlightCarousel from "./SpotlightCarousel";
-import ProfileMenu from "./ProfileMenu";
-import ThemeSettings from "./ThemeSettings";
 
 const ANILIST_API = "https://graphql.anilist.co";
-const CURRENTLY_AIRING_QUERY = `
+const HOME_COLLECTIONS_QUERY = `
   query {
-    Page(page: 1, perPage: 50) {
+    airing: Page(page: 1, perPage: 50) {
       media(
         type: ANIME,
         status: RELEASING,
@@ -24,6 +22,38 @@ const CURRENTLY_AIRING_QUERY = `
         averageScore
         popularity
         nextAiringEpisode { episode airingAt }
+        coverImage { large }
+        title { english romaji native }
+      }
+    }
+    popularMovies: Page(page: 1, perPage: 18) {
+      media(
+        type: ANIME,
+        format: MOVIE,
+        sort: POPULARITY_DESC,
+        isAdult: false
+      ) {
+        id
+        format
+        seasonYear
+        averageScore
+        popularity
+        coverImage { large }
+        title { english romaji native }
+      }
+    }
+    romanceAnime: Page(page: 1, perPage: 18) {
+      media(
+        type: ANIME,
+        genre_in: ["Romance"],
+        sort: TRENDING_DESC,
+        isAdult: false
+      ) {
+        id
+        format
+        seasonYear
+        averageScore
+        popularity
         coverImage { large }
         title { english romaji native }
       }
@@ -105,6 +135,32 @@ const SPOTLIGHT_TITLE_ORDER = [
   "demonslayerkimetsunoyaiba",
   "jujutsukaisen",
 ];
+const GENRE_NAMES = {
+  12: "Adventure",
+  14: "Fantasy",
+  16: "Animation",
+  18: "Drama",
+  27: "Horror",
+  28: "Action",
+  35: "Comedy",
+  36: "History",
+  37: "Western",
+  53: "Thriller",
+  80: "Crime",
+  878: "Sci-Fi",
+  9648: "Mystery",
+  10749: "Romance",
+  10751: "Family",
+  10759: "Action",
+  10762: "Kids",
+  10763: "News",
+  10764: "Reality",
+  10765: "Fantasy",
+  10766: "Soap",
+  10767: "Talk",
+  10768: "War",
+  10770: "TV Movie",
+};
 const MORE_POPULAR_TITLES = [
   "Death Note",
   "Fullmetal Alchemist: Brotherhood",
@@ -172,11 +228,11 @@ async function getMorePopularShows(key, excludedTitles) {
   });
 }
 
-async function getCurrentlyAiringShows() {
+async function getHomeCollections() {
   const response = await fetch(ANILIST_API, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ query: CURRENTLY_AIRING_QUERY }),
+    body: JSON.stringify({ query: HOME_COLLECTIONS_QUERY }),
     next: { revalidate: 900 },
   });
   if (!response.ok) {
@@ -186,7 +242,7 @@ async function getCurrentlyAiringShows() {
   if (result.errors?.length) {
     throw new Error("AniList could not load currently airing anime.");
   }
-  const safeAiringShows = (result.data?.Page?.media || [])
+  const safeAiringShows = (result.data?.airing?.media || [])
     .filter((item) => {
       const isBlackCloverSeason =
         [item.title?.english, item.title?.romaji, item.title?.native]
@@ -198,7 +254,12 @@ async function getCurrentlyAiringShows() {
       );
     });
 
-  return safeAiringShows;
+  const popularMovies = (result.data?.popularMovies?.media || [])
+    .filter(isSafeAniListAnime);
+  const romanceAnime = (result.data?.romanceAnime?.media || [])
+    .filter(isSafeAniListAnime);
+
+  return { airingShows: safeAiringShows, popularMovies, romanceAnime };
 }
 
 export default async function Home({ searchParams }) {
@@ -209,6 +270,8 @@ export default async function Home({ searchParams }) {
   let shows = [];
   let airingShows = [];
   let moreShows = [];
+  let popularMovies = [];
+  let romanceAnime = [];
 
   if (q) {
     const [m, t] = await Promise.all([
@@ -222,10 +285,12 @@ export default async function Home({ searchParams }) {
     movies = (m.data.results || []).filter(isSafeAnime);
     shows = (t.data.results || []).filter(isSafeAnime);
   } else {
-    [shows, airingShows] = await Promise.all([
+    const [popularShows, homeCollections] = await Promise.all([
       getPopularStarterShows(key),
-      getCurrentlyAiringShows(),
+      getHomeCollections(),
     ]);
+    shows = popularShows;
+    ({ airingShows, popularMovies, romanceAnime } = homeCollections);
     const blackCloverSeason = airingShows.find((show) =>
       [
         show.title?.english,
@@ -270,6 +335,16 @@ export default async function Home({ searchParams }) {
     ];
     const fetchedMoreShows = await getMorePopularShows(key, existingTitles);
     moreShows = fetchedMoreShows.slice(0, MORE_SERIES_LIMIT);
+    const alreadyFeaturedTitles = new Set([
+      ...existingTitles,
+      ...shows.map((show) => normalizeTitle(show.name || show.original_name)),
+      ...moreShows.map((show) => normalizeTitle(show.name || show.original_name)),
+    ]);
+    romanceAnime = romanceAnime.filter((item) =>
+      ![item.title?.english, item.title?.romaji, item.title?.native]
+        .filter(Boolean)
+        .some((title) => alreadyFeaturedTitles.has(normalizeTitle(title)))
+    );
   }
 
   const spotlightShows = !q
@@ -282,7 +357,9 @@ export default async function Home({ searchParams }) {
         ...shows,
       ]
         .filter((show, index, allShows) =>
-          show && allShows.findIndex((candidate) => candidate?.id === show.id) === index
+          show &&
+          show.backdrop_path &&
+          allShows.findIndex((candidate) => candidate?.id === show.id) === index
         )
         .slice(0, 5)
         .map((show) => ({
@@ -294,33 +371,32 @@ export default async function Home({ searchParams }) {
           backdrop: show.backdrop_path
             ? `https://image.tmdb.org/t/p/w1280${show.backdrop_path}`
             : null,
+          poster: show.poster_path
+            ? `https://image.tmdb.org/t/p/w342${show.poster_path}`
+            : null,
           href: `/anime/tv/${show.id}`,
+          watchHref: `/tv/${show.id}`,
+          year: show.first_air_date?.slice(0, 4) || null,
+          rating: Number(show.vote_average) || null,
+          genres: (show.genre_ids || [])
+            .map((genreId) => GENRE_NAMES[genreId])
+            .filter(Boolean)
+            .slice(0, 3),
           hasNewSeason: Boolean(show.promotedAniListSeason),
         }))
     : [];
 
   return (
-    <main className="site-shell home-shell" id="top">
-      <header className="topbar">
-        <Link className="brand" href="/">
-          <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
-        </Link>
-        <SearchBar initialValue={q} />
-        <div className="topbar-actions">
-          <Link className="topbar-link my-list-link" href="/my-list">My List</Link>
-          <Link className="topbar-link" href="/anime">Browse all anime <span aria-hidden="true">→</span></Link>
-          <ProfileMenu />
-          <ThemeSettings />
-        </div>
-      </header>
-
+    <main className={`site-shell home-shell${q ? "" : " featured-home"}`} id="top">
       {spotlightShows.length > 0 && <SpotlightCarousel slides={spotlightShows} />}
 
-      <section className="catalog-section">
+      {!q && <ContinueWatching />}
+
+      <section className={`catalog-section${q ? "" : " featured-home-primary-section"}`}>
         <div className="section-heading">
           <div>
             <span className="section-eyebrow">{q ? "MATCHING YOUR SEARCH" : "POPULAR ANIME"}</span>
-            <h2 id="series">{q ? "Anime series" : "Popular series"} <span className="heading-spark">✳</span></h2>
+            <h2 id="series">{q ? "Anime series" : "Top Weekly Anime"} <span className="heading-spark">✳</span></h2>
           </div>
           {!q && (
             <div className="section-heading-actions">
@@ -328,7 +404,7 @@ export default async function Home({ searchParams }) {
             </div>
           )}
         </div>
-        <div className="poster-grid">
+        <div className={q ? "poster-grid" : "poster-grid home-poster-row"}>
           {shows.map((s) => (
             s.promotedAniListSeason
               ? <AniListCard key={`anilist-${s.promotedAniListSeason.id}`} item={s.promotedAniListSeason} />
@@ -346,6 +422,42 @@ export default async function Home({ searchParams }) {
 
       {!q && (
         <>
+          {popularMovies.length > 0 && (
+            <section className="catalog-section" aria-labelledby="popular-movies-title">
+              <div className="section-heading">
+                <div>
+                  <span className="section-eyebrow">FEATURED FILMS</span>
+                  <h2 id="popular-movies-title">Top Weekly Movies</h2>
+                </div>
+                <div className="section-heading-actions">
+                  <Link className="section-more-link" href="/anime?type=movie">
+                    View all <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+              <div className="poster-grid home-poster-row">
+                {popularMovies.map((movie) => <AniListCard key={movie.id} item={movie} />)}
+              </div>
+            </section>
+          )}
+          {romanceAnime.length > 0 && (
+            <section className="catalog-section" aria-labelledby="romance-series-title">
+              <div className="section-heading">
+                <div>
+                  <span className="section-eyebrow">A LITTLE HEART</span>
+                  <h2 id="romance-series-title">Top Romance Anime</h2>
+                </div>
+                <div className="section-heading-actions">
+                  <Link className="section-more-link" href="/anime?genre=Romance">
+                    View all <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+              <div className="poster-grid home-poster-row">
+                {romanceAnime.map((anime) => <AniListCard key={anime.id} item={anime} />)}
+              </div>
+            </section>
+          )}
           {airingShows.length > 0 && (
             <section className="catalog-section" aria-labelledby="airing-series-title">
               <div className="section-heading">
@@ -357,7 +469,7 @@ export default async function Home({ searchParams }) {
                   <Link className="section-more-link" href="/anime">View all <span aria-hidden="true">→</span></Link>
                 </div>
               </div>
-              <div className="poster-grid">
+              <div className="poster-grid home-poster-row">
                 {airingShows.map((show) => <AniListCard key={show.id} item={show} />)}
               </div>
             </section>
@@ -373,7 +485,7 @@ export default async function Home({ searchParams }) {
                   <Link className="section-more-link" href="/anime">View all <span aria-hidden="true">→</span></Link>
                 </div>
               </div>
-              <div className="poster-grid">
+              <div className="poster-grid home-poster-row">
                 {moreShows.map((show) => <AnimeCard key={show.id} item={show} />)}
               </div>
             </section>

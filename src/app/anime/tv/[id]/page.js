@@ -1,3 +1,4 @@
+import axios from "axios";
 import { notFound } from "next/navigation";
 import { getAnimeDetails } from "@/lib/anime-details";
 import { findAniListDetails } from "@/lib/anilist";
@@ -18,6 +19,22 @@ export default async function AnimeSeriesInfo({ params }) {
   const { media } = await getAnimeDetails(id, "tv");
   if (!isAnime(media)) notFound();
 
+  const firstSeason = (media.seasons || []).find(
+    (season) => season.season_number > 0
+  );
+  let episodeDetails = [];
+  if (firstSeason) {
+    try {
+      const { data } = await axios.get(
+        `https://api.themoviedb.org/3/tv/${encodeURIComponent(id)}/season/${firstSeason.season_number}`,
+        { params: { api_key: process.env.NEXT_PUBLIC_TMDB_API_KEY } }
+      );
+      episodeDetails = Array.isArray(data.episodes) ? data.episodes : [];
+    } catch (error) {
+      console.error(`Could not load episodes for TV series ${id}.`, error);
+    }
+  }
+
   let animeMetadata = null;
   try {
     animeMetadata = await findAniListDetails(
@@ -33,6 +50,9 @@ export default async function AnimeSeriesInfo({ params }) {
       media={media}
       animeMetadata={animeMetadata}
       kind="tv"
+      episodeDetails={episodeDetails}
+      episodeCount={episodeDetails.length || undefined}
+      seasonNumber={firstSeason?.season_number || 1}
     />
   );
 }

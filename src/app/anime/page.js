@@ -3,9 +3,6 @@ import Link from "next/link";
 import AnimeCard from "../AnimeCard";
 import AniListCard from "../AniListCard";
 import FilterSelect from "./FilterSelect";
-import SearchBar from "../SearchBar";
-import ProfileMenu from "../ProfileMenu";
-import ThemeSettings from "../ThemeSettings";
 import { ANILIST_GENRES, getAniListCatalogPage } from "@/lib/anilist-catalog";
 import { isAnime } from "@/lib/tmdb";
 
@@ -167,18 +164,6 @@ export default async function BrowseAnime({ searchParams }) {
   const title = type === "movie" ? "Anime films" : "Anime series";
   return (
     <main className="site-shell" id="top">
-      <header className="topbar">
-        <Link className="brand" href="/">
-          <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
-        </Link>
-        <SearchBar />
-        <div className="topbar-actions">
-          <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
-          <ProfileMenu />
-          <ThemeSettings />
-        </div>
-      </header>
-
       <form className="browse-filters" action="/anime" method="get">
         <FilterSelect
           name="type"

@@ -1,9 +1,9 @@
 import axios from "axios";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getAnimeDetails } from "@/lib/anime-details";
 import { getAniListMediaById } from "@/lib/anilist-catalog";
 import { isAnime } from "@/lib/tmdb";
+import AnimeInfo from "../../AnimeInfo";
 
 const SEASON_WATCH_LISTINGS = {
   195604: { id: 73223, season: 2 },
@@ -82,97 +82,103 @@ export async function generateMetadata({ params }) {
 
 export default async function AniListAnimeInfo({ params }) {
   const { id } = await params;
-  const media = await getAniListMediaById(id);
-  if (!media || media.isAdult) notFound();
+  const animeMetadata = await getAniListMediaById(id);
+  if (!animeMetadata || animeMetadata.isAdult) notFound();
 
   const title =
-    media.title.english || media.title.romaji || media.title.native || "Anime";
-  const isSeries = media.format !== "MOVIE";
-  const poster = media.coverImage.extraLarge || media.coverImage.large;
-  const rating = Number(media.averageScore) / 10;
-  const tmdbMatch = await findTmdbMatch(media);
-  const seasonWatchListing = SEASON_WATCH_LISTINGS[media.id];
-  const watchHref = tmdbMatch
+    animeMetadata.title.english ||
+    animeMetadata.title.romaji ||
+    animeMetadata.title.native ||
+    "Anime";
+  const isSeries = animeMetadata.format !== "MOVIE";
+  const kind = isSeries ? "tv" : "movie";
+  const poster =
+    animeMetadata.coverImage.extraLarge || animeMetadata.coverImage.large;
+  const seasonWatchListing = SEASON_WATCH_LISTINGS[animeMetadata.id];
+  let tmdbMatch = seasonWatchListing
+    ? { id: seasonWatchListing.id, isMovie: false }
+    : null;
+
+  if (!tmdbMatch) {
+    try {
+      tmdbMatch = await findTmdbMatch(animeMetadata);
+    } catch (error) {
+      console.error(`Could not find a watch listing for AniList title ${id}.`, error);
+    }
+  }
+
+  let media;
+  if (tmdbMatch) {
+    try {
+      ({ media } = await getAnimeDetails(
+        tmdbMatch.id,
+        tmdbMatch.isMovie ? "movie" : "tv"
+      ));
+    } catch (error) {
+      console.error(`Could not load TMDB details for AniList title ${id}.`, error);
+      tmdbMatch = null;
+    }
+  }
+
+  if (!media) {
+    media = {
+      id: `anilist-${animeMetadata.id}`,
+      name: title,
+      title,
+      original_name: title,
+      original_title: title,
+      first_air_date: animeMetadata.seasonYear
+        ? `${animeMetadata.seasonYear}-01-01`
+        : null,
+      release_date: animeMetadata.seasonYear
+        ? `${animeMetadata.seasonYear}-01-01`
+        : null,
+      number_of_episodes: animeMetadata.episodes,
+      vote_average: Number(animeMetadata.averageScore) / 10,
+      overview: animeMetadata.description,
+      genres: animeMetadata.genres.map((name) => ({ id: name, name })),
+      runtime: animeMetadata.duration,
+      posterUrl: poster,
+    };
+  }
+
+  let seasonNumber = seasonWatchListing?.season;
+  let episodeDetails = [];
+  let watchHref = tmdbMatch
     ? `/${tmdbMatch.isMovie ? "movie" : "tv"}/${tmdbMatch.id}`
-    : seasonWatchListing
-      ? `/tv/${seasonWatchListing.id}?s=${seasonWatchListing.season}`
-      : null;
+    : null;
+
+  if (tmdbMatch && !tmdbMatch.isMovie) {
+    const firstSeason = (media.seasons || []).find(
+      (season) => season.season_number > 0
+    );
+    seasonNumber ||= firstSeason?.season_number || 1;
+    watchHref = `/tv/${tmdbMatch.id}?s=${seasonNumber}`;
+    try {
+      const { data } = await axios.get(
+        `https://api.themoviedb.org/3/tv/${encodeURIComponent(tmdbMatch.id)}/season/${seasonNumber}`,
+        { params: { api_key: process.env.NEXT_PUBLIC_TMDB_API_KEY } }
+      );
+      episodeDetails = Array.isArray(data.episodes) ? data.episodes : [];
+    } catch (error) {
+      console.error(
+        `Could not load episodes for AniList title ${id}, season ${seasonNumber}.`,
+        error
+      );
+    }
+  }
 
   return (
-    <main className="info-shell">
-      <div className="info-content">
-        <Link href="/anime?source=anilist" className="back-link">
-          ← Back to anime
-        </Link>
-
-        <section className="info-hero">
-          {poster && (
-            <div className="info-poster">
-              <Image
-                src={poster}
-                alt={`${title} poster`}
-                width={500}
-                height={750}
-                sizes="(max-width: 640px) 45vw, 300px"
-                unoptimized
-                priority
-              />
-            </div>
-          )}
-
-          <div className="info-summary">
-            <span className="section-eyebrow">
-              {isSeries ? "ANIME SERIES" : "ANIME FILM"}
-            </span>
-            <h1>{title}</h1>
-            <div className="info-facts" aria-label="Anime details">
-              {media.seasonYear && <span>{media.seasonYear}</span>}
-              {rating > 0 && (
-                <span className="info-rating">
-                  <span aria-hidden="true">★</span> {rating.toFixed(1)} / 10
-                </span>
-              )}
-              <span>{media.format.replaceAll("_", " ")}</span>
-              {isSeries && media.episodes > 0 && (
-                <span>
-                  {media.episodes} {media.episodes === 1 ? "episode" : "episodes"}
-                </span>
-              )}
-              {!isSeries && media.duration > 0 && <span>{media.duration} min</span>}
-            </div>
-            {media.genres.length > 0 && (
-              <ul className="info-genres" aria-label="Genres">
-                {media.genres.map((genre) => <li key={genre}>{genre}</li>)}
-              </ul>
-            )}
-            {watchHref ? (
-              <>
-                <Link className="button-primary info-watch-button" href={watchHref}>
-                  <span aria-hidden="true">▶</span>
-                  {isSeries ? "Start watching" : "Watch movie"}
-                </Link>
-                <p className="info-watch-hint">
-                  {isSeries
-                    ? "Your last episode will resume automatically."
-                    : "Choose a streaming server on the next screen."}
-                </p>
-              </>
-            ) : (
-              <p className="info-watch-hint">
-                This title is in the expanded anime catalog, but no matching watch listing was found yet.
-              </p>
-            )}
-          </div>
-        </section>
-
-        <section className="info-section">
-          <span className="section-eyebrow">THE STORY</span>
-          <h2>About {title}</h2>
-          <p className="info-overview">
-            {cleanDescription(media.description) || "No description is available for this title yet."}
-          </p>
-        </section>
-      </div>
-    </main>
+    <AnimeInfo
+      media={media}
+      animeMetadata={animeMetadata}
+      kind={kind}
+      episodeDetails={episodeDetails}
+      episodeCount={episodeDetails.length || undefined}
+      seasonNumber={seasonNumber || 1}
+      watchHref={watchHref}
+      backHref="/anime?source=anilist"
+      listItemId={`anilist-${animeMetadata.id}`}
+    />
   );
 }

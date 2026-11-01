@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isAnime } from "@/lib/tmdb";
 import { findAniListIdForSeason } from "@/lib/anilist";
+import AnimeComments from "../../anime/AnimeComments";
 import EpisodePicker from "../EpisodePicker";
-import ProfileMenu from "../../ProfileMenu";
 import ServerPlayer from "../ServerPlayer";
 
 export default async function WatchTV({ params, searchParams }) {
@@ -22,6 +22,7 @@ export default async function WatchTV({ params, searchParams }) {
   const thisSeason = seasons.find((x) => String(x.season_number) === String(season));
   const tmdbEpisodeCount = Number(thisSeason?.episode_count);
   let releasedEpisodeNumbers = null;
+  let seasonEpisodes = [];
   try {
     const { data: seasonDetails } = await axios.get(
       `https://api.themoviedb.org/3/tv/${id}/season/${season}?api_key=${key}`
@@ -29,6 +30,7 @@ export default async function WatchTV({ params, searchParams }) {
     const episodes = Array.isArray(seasonDetails.episodes)
       ? seasonDetails.episodes
       : [];
+    seasonEpisodes = episodes;
     const datedEpisodes = episodes.filter((item) =>
       typeof item.air_date === "string" &&
       /^\d{4}-\d{2}-\d{2}$/.test(item.air_date) &&
@@ -82,8 +84,7 @@ export default async function WatchTV({ params, searchParams }) {
   return (
     <main className="watch-shell">
       <div className="watch-navigation">
-      <Link href={`/anime/tv/${id}`} className="back-link">← Back to anime details</Link>
-        <ProfileMenu />
+        <Link href={`/anime/tv/${id}`} className="back-link">← Back to anime details</Link>
       </div>
 
       <header className="watch-heading">
@@ -91,28 +92,32 @@ export default async function WatchTV({ params, searchParams }) {
           ANIME SERIES · S{season}{episode > 0 ? ` E${episode}` : ""}
         </span>
         <h1>{show.name}</h1>
-        {show.overview && <p>{show.overview}</p>}
       </header>
 
-      <EpisodePicker
-        showId={id}
-        seasons={seasons}
-        season={season}
-        episode={episode}
-        episodeCount={epTotal}
-        episodeNumbers={availableEpisodes}
-        resume={!sp?.s && !sp?.e}
-      />
-
-      {epTotal > 0 && (
-        <ServerPlayer
+      <div className="watch-layout">
+        <div className="watch-playback">
+          {epTotal > 0 && (
+            <ServerPlayer
+              showId={id}
+              season={season}
+              episode={episode}
+              animeId={animeId}
+              animeLookupError={animeLookupError}
+            />
+          )}
+        </div>
+        <EpisodePicker
           showId={id}
+          seasons={seasons}
           season={season}
           episode={episode}
-          animeId={animeId}
-          animeLookupError={animeLookupError}
+          episodeCount={epTotal}
+          episodeNumbers={availableEpisodes}
+          episodeDetails={seasonEpisodes}
+          resume={!sp?.s && !sp?.e}
         />
-      )}
+      </div>
+      <AnimeComments animeId={`tmdb:tv:${id}`} animeTitle={show.name} />
     </main>
   );
 }

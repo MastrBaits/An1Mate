@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -19,6 +20,7 @@ export default function EpisodePicker({
   episode,
   episodeCount,
   episodeNumbers,
+  episodeDetails,
   resume,
 }) {
   const router = useRouter();
@@ -38,9 +40,15 @@ export default function EpisodePicker({
     () => ""
   );
   const progress = parseProgress(rawProgress);
+  const [sortNewest, setSortNewest] = useState(false);
+  const [hideWatched, setHideWatched] = useState(false);
   const watchedEpisodes = (progress.watched[String(currentSeason)] || []).filter(
     (watchedEpisode) => episodeNumbers.includes(watchedEpisode)
   );
+  const visibleEpisodes = (sortNewest ? [...episodeNumbers].reverse() : episodeNumbers)
+    .filter((episodeNumber) =>
+      !hideWatched || !watchedEpisodes.includes(episodeNumber)
+    );
 
   useEffect(() => {
     if (profileLoading || episodeCount < 1) return;
@@ -102,43 +110,61 @@ export default function EpisodePicker({
   const watchedCount = watchedEpisodes.length;
 
   return (
-    <details className="episode-picker">
-      <summary>
-        <span className="episode-summary-title">
-          S{season}{episode > 0 ? ` E${episode}` : ""} · Episodes
-        </span>
-        <span className="episode-summary-count">
-          {episodeCount > 0
-            ? `${watchedCount}/${episodeCount} watched`
-            : "No episodes released"}
-        </span>
-      </summary>
-      <div className="season-selector">
-        <span className="picker-section-label">Season</span>
-        <div className="season-options">
+    <aside className="episode-sidebar" aria-label="Episode list">
+      <div className="episode-sidebar-toolbar">
+        <label className="visually-hidden" htmlFor={`episode-season-${showId}`}>
+          Select season
+        </label>
+        <select
+          id={`episode-season-${showId}`}
+          className="episode-toolbar-select episode-season-select"
+          value={currentSeason}
+          onChange={(event) =>
+            router.push(`/tv/${showId}?s=${event.target.value}&e=1`)
+          }
+        >
           {seasons.map((seasonOption) => {
             const seasonNumber = seasonOption.season_number;
-            const isActive = String(seasonNumber) === String(season);
-
             return (
-              <Link
-                key={seasonNumber}
-                href={`/tv/${showId}?s=${seasonNumber}&e=1`}
-                aria-current={isActive ? "page" : undefined}
-                className={`episode-chip season-chip${isActive ? " episode-chip-active" : ""}`}
-              >
-                S{seasonNumber}
-              </Link>
+              <option key={seasonNumber} value={seasonNumber}>
+                Season {seasonNumber} · {seasonOption.episode_count || 0} episodes
+              </option>
             );
           })}
-        </div>
+        </select>
+        <button
+          className="episode-toolbar-button"
+          type="button"
+          aria-label={`Sort episodes ${sortNewest ? "oldest first" : "newest first"}`}
+          onClick={() => setSortNewest((isNewest) => !isNewest)}
+        >
+          <span aria-hidden="true">{sortNewest ? "↑" : "↓"}</span>
+          {sortNewest ? "Newest" : "Oldest"}
+        </button>
+        <button
+          className={`episode-toolbar-button${hideWatched ? " episode-toolbar-button-active" : ""}`}
+          type="button"
+          aria-pressed={hideWatched}
+          onClick={() => setHideWatched((hidden) => !hidden)}
+        >
+          {hideWatched ? "Show watched" : "Hide watched"}
+        </button>
+        <span className="episode-sidebar-count">
+          {watchedCount}/{episodeCount} watched
+        </span>
       </div>
-      <div className="episode-list">
+      <div className="episode-list" aria-live="polite">
         {episodeCount > 0
-          ? episodeNumbers.map(
+          ? visibleEpisodes.map(
               (episodeNumber) => {
                 const isActive = episodeNumber === currentEpisode;
                 const isWatched = watchedEpisodes.includes(episodeNumber);
+                const details = episodeDetails.find(
+                  (item) => Number(item.episode_number) === episodeNumber
+                );
+                const still = details?.still_path
+                  ? `https://image.tmdb.org/t/p/w300${details.still_path}`
+                  : null;
 
                 return (
                   <Link
@@ -146,10 +172,45 @@ export default function EpisodePicker({
                     href={`/tv/${showId}?s=${season}&e=${episodeNumber}`}
                     aria-current={isActive ? "page" : undefined}
                     aria-label={`Episode ${episodeNumber}${isWatched ? ", watched" : ""}${isActive ? ", current episode" : ""}`}
-                    className={`episode-chip${isActive ? " episode-chip-active" : ""}${isWatched ? " episode-chip-watched" : ""}`}
+                    className={`episode-row${isActive ? " episode-row-active" : ""}${isWatched ? " episode-row-watched" : ""}`}
                   >
-                    E{episodeNumber}
-                    {isWatched && <span aria-hidden="true">✓</span>}
+                    <span className="episode-row-image">
+                      {still ? (
+                        <Image
+                          src={still}
+                          alt=""
+                          width={300}
+                          height={169}
+                          sizes="(max-width: 600px) 38vw, 220px"
+                          unoptimized
+                        />
+                      ) : (
+                        <span className="episode-row-placeholder" aria-hidden="true">
+                          {episodeNumber}
+                        </span>
+                      )}
+                      {isWatched && (
+                        <span className="episode-watched-check" aria-label="Watched">
+                          ✓
+                        </span>
+                      )}
+                    </span>
+                    <span className="episode-row-copy">
+                      <span className="episode-row-number">
+                        Episode {episodeNumber}
+                      </span>
+                      <span className="episode-row-title">
+                        {details?.name || `Episode ${episodeNumber}`}
+                      </span>
+                      {details?.overview && (
+                        <span className="episode-row-overview">
+                          {details.overview}
+                        </span>
+                      )}
+                    </span>
+                    {isActive && (
+                      <span className="episode-row-playing">Now playing</span>
+                    )}
                   </Link>
                 );
               }
@@ -159,8 +220,11 @@ export default function EpisodePicker({
               No episodes have been released for this season yet.
             </p>
           )}
+        {episodeCount > 0 && visibleEpisodes.length === 0 && (
+          <p className="episode-empty">No unwatched episodes in this season.</p>
+        )}
       </div>
       {saveError && <p className="episode-progress-error" role="alert">{saveError}</p>}
-    </details>
+    </aside>
   );
 }

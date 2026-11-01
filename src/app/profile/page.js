@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import ProfileMenu from "../ProfileMenu";
 import { useProfile } from "../ProfileProvider";
-import ThemeSettings from "../ThemeSettings";
+import { getLevelProgress } from "../xp";
 
 function getSuggestedUsername(user, profile) {
   if (!user) return "";
@@ -58,6 +57,7 @@ export default function ProfilePage() {
     usernameDraft && usernameDraft.userId === user?.id
       ? usernameDraft.value
       : suggestedUsername;
+  const xpProgress = getLevelProgress(profile?.xp);
 
   useEffect(
     () => () => {
@@ -170,17 +170,6 @@ export default function ProfilePage() {
 
   return (
     <main className="site-shell profile-shell">
-      <header className="topbar">
-        <Link className="brand" href="/">
-          <span>An<span className="brand-one">1</span><span className="brand-accent">Mate</span></span>
-        </Link>
-        <div className="topbar-actions">
-          <Link className="topbar-link" href="/">Home <span aria-hidden="true">→</span></Link>
-          <ProfileMenu />
-          <ThemeSettings />
-        </div>
-      </header>
-
       <section className="profile-panel" aria-labelledby="profile-heading">
         <span className="section-eyebrow">YOUR AN1MATE ACCOUNT</span>
         <h1 id="profile-heading">
@@ -198,6 +187,29 @@ export default function ProfilePage() {
             <p className="profile-email">{user.email}</p>
             <p>Your watched episodes and saved list are linked to this account.</p>
             {syncError && <p className="profile-error" role="alert">{syncError}</p>}
+            <section className="profile-xp-card" aria-labelledby="profile-xp-title">
+              <div className="profile-xp-heading">
+                <div>
+                  <span className="section-eyebrow">WATCH · EARN · LEVEL UP</span>
+                  <h2 id="profile-xp-title">Level {xpProgress.level}</h2>
+                </div>
+                <strong>{(Number(profile?.xp) || 0).toLocaleString()} XP</strong>
+              </div>
+              <div
+                className="profile-xp-progress"
+                role="progressbar"
+                aria-label={`Progress to level ${xpProgress.level + 1}`}
+                aria-valuemin={0}
+                aria-valuemax={xpProgress.xpForNextLevel}
+                aria-valuenow={xpProgress.currentLevelXp}
+              >
+                <span style={{ width: `${xpProgress.progressPercent}%` }} />
+              </div>
+              <p>
+                {xpProgress.currentLevelXp.toLocaleString()} / {xpProgress.xpForNextLevel.toLocaleString()} XP to Level {xpProgress.level + 1}
+              </p>
+              <Link href="/leaderboard">View leaderboard <span aria-hidden="true">→</span></Link>
+            </section>
             <form className="profile-form profile-edit-form" onSubmit={handleProfileSubmit}>
               <label htmlFor="profile-username">Username</label>
               <input

@@ -129,7 +129,7 @@ export function ProfileProvider({ children }) {
         await hydrateProfileData(supabaseRef.current, nextUser);
         const { data, error } = await supabaseRef.current
           .from("profiles")
-          .select("username, avatar_url")
+          .select("username, avatar_url, xp")
           .eq("user_id", nextUser.id)
           .maybeSingle();
         if (error) throw error;
@@ -359,7 +359,7 @@ export function ProfileProvider({ children }) {
           },
           { onConflict: "user_id" }
         )
-        .select("username, avatar_url")
+        .select("username, avatar_url, xp")
         .single();
       if (error?.code === "23505") {
         throw new Error("That username is already taken.");
@@ -369,6 +369,47 @@ export function ProfileProvider({ children }) {
       currentProfile.current = data;
       setProfile(data);
       return data;
+    },
+    [supabase]
+  );
+
+  const claimEpisodeXp = useCallback(
+    async (showId, season, episode) => {
+      const signedInUser = currentUser.current;
+      if (!supabase || !signedInUser) {
+        throw new Error("Sign in to earn XP for completed episodes.");
+      }
+
+      const { data, error } = await supabase.rpc("claim_episode_xp", {
+        p_media_id: String(showId),
+        p_season_number: Number(season),
+        p_episode_number: Number(episode),
+      });
+      if (error) throw error;
+
+      const result = Array.isArray(data) ? data[0] : data;
+      if (
+        !result ||
+        typeof result.awarded !== "boolean" ||
+        !Number.isInteger(Number(result.total_xp))
+      ) {
+        throw new Error("The XP service returned an invalid response.");
+      }
+
+      const { data: updatedProfile, error: profileError } = await supabase
+        .from("profiles")
+        .select("username, avatar_url, xp")
+        .eq("user_id", signedInUser.id)
+        .single();
+      if (profileError) throw profileError;
+
+      currentProfile.current = updatedProfile;
+      setProfile(updatedProfile);
+      setSyncError("");
+      return {
+        awarded: result.awarded,
+        totalXp: Number(result.total_xp),
+      };
     },
     [supabase]
   );
@@ -387,6 +428,7 @@ export function ProfileProvider({ children }) {
       signUpWithEmail,
       signOut,
       saveProfile,
+      claimEpisodeXp,
     }),
     [
       authError,
@@ -399,6 +441,7 @@ export function ProfileProvider({ children }) {
       saveProfile,
       syncError,
       user,
+      claimEpisodeXp,
     ]
   );
 

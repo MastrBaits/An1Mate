@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Arimo } from "next/font/google";
 import Script from "next/script";
 import { ProfileProvider } from "./ProfileProvider";
-import ThemeColorSync from "./ThemeColorSync";
+import SiteHeader from "./SiteHeader";
 
 const arimo = Arimo({ subsets: ["latin"] });
 const ENABLE_POPUNDER_ADS = false;
@@ -22,7 +22,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={arimo.className}>
         <ProfileProvider>
-          <ThemeColorSync />
+          <SiteHeader />
           {children}
           <Analytics />
           {ENABLE_POPUNDER_ADS && (
