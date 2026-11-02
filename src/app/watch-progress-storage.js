@@ -39,6 +39,12 @@ export function parseProgress(raw) {
           ? { season: lastSeason, episode: lastEpisode }
           : null,
       watched,
+      chapter:
+        Number.isInteger(Number(parsed.chapter)) && Number(parsed.chapter) > 0
+          ? Number(parsed.chapter)
+          : undefined,
+      title: typeof parsed.title === "string" ? parsed.title : undefined,
+      poster: typeof parsed.poster === "string" ? parsed.poster : undefined,
       updatedAt:
         typeof parsed.updatedAt === "string" ? parsed.updatedAt : undefined,
     };

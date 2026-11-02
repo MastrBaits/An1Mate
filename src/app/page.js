@@ -4,7 +4,9 @@ import { isAnime } from "@/lib/tmdb";
 import AnimeCard from "./AnimeCard";
 import AniListCard from "./AniListCard";
 import ContinueWatching from "./ContinueWatching";
+import MangaCard from "./MangaCard";
 import SpotlightCarousel from "./SpotlightCarousel";
+import { getAniListMangaPage } from "@/lib/anilist-manga";
 
 const ANILIST_API = "https://graphql.anilist.co";
 const HOME_COLLECTIONS_QUERY = `
@@ -262,6 +264,19 @@ async function getHomeCollections() {
   return { airingShows: safeAiringShows, popularMovies, romanceAnime };
 }
 
+async function getHomeManga() {
+  try {
+    const catalog = await getAniListMangaPage({
+      page: 1,
+      sort: "popularity",
+    });
+    return (catalog.media || []).slice(0, 10);
+  } catch (error) {
+    console.error("Could not load featured manga for the home page.", error);
+    return [];
+  }
+}
+
 export default async function Home({ searchParams }) {
   const key = process.env.NEXT_PUBLIC_TMDB_API_KEY;
   const q = (await searchParams)?.q || "";
@@ -272,6 +287,7 @@ export default async function Home({ searchParams }) {
   let moreShows = [];
   let popularMovies = [];
   let romanceAnime = [];
+  let featuredManga = [];
 
   if (q) {
     const [m, t] = await Promise.all([
@@ -285,10 +301,12 @@ export default async function Home({ searchParams }) {
     movies = (m.data.results || []).filter(isSafeAnime);
     shows = (t.data.results || []).filter(isSafeAnime);
   } else {
-    const [popularShows, homeCollections] = await Promise.all([
+    const [popularShows, homeCollections, homeManga] = await Promise.all([
       getPopularStarterShows(key),
       getHomeCollections(),
+      getHomeManga(),
     ]);
+    featuredManga = homeManga;
     shows = popularShows;
     ({ airingShows, popularMovies, romanceAnime } = homeCollections);
     const blackCloverSeason = airingShows.find((show) =>
@@ -422,6 +440,26 @@ export default async function Home({ searchParams }) {
 
       {!q && (
         <>
+          {featuredManga.length > 0 && (
+            <section className="catalog-section" aria-labelledby="featured-manga-title">
+              <div className="section-heading">
+                <div>
+                  <span className="section-eyebrow">MANGA TO EXPLORE</span>
+                  <h2 id="featured-manga-title">Popular Manga</h2>
+                </div>
+                <div className="section-heading-actions">
+                  <Link className="section-more-link" href="/manga">
+                    Browse manga <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+              <div className="poster-grid home-poster-row">
+                {featuredManga.map((manga) => (
+                  <MangaCard key={`manga-${manga.id}`} item={manga} />
+                ))}
+              </div>
+            </section>
+          )}
           {popularMovies.length > 0 && (
             <section className="catalog-section" aria-labelledby="popular-movies-title">
               <div className="section-heading">
