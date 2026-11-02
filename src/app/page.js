@@ -26,6 +26,22 @@ const HOME_COLLECTIONS_QUERY = `
         title { english romaji native }
       }
     }
+    popularSeries: Page(page: 1, perPage: 50) {
+      media(
+        type: ANIME,
+        format_in: [TV, TV_SHORT, ONA, OVA, SPECIAL],
+        sort: POPULARITY_DESC,
+        isAdult: false
+      ) {
+        id
+        format
+        seasonYear
+        averageScore
+        popularity
+        coverImage { large }
+        title { english romaji native }
+      }
+    }
     popularMovies: Page(page: 1, perPage: 18) {
       media(
         type: ANIME,
@@ -191,6 +207,13 @@ const MORE_POPULAR_TITLES = [
 ];
 const AIRING_SERIES_LIMIT = 14;
 const MORE_SERIES_LIMIT = 14;
+const POPULAR_SERIES_LIMIT = 24;
+
+function getAniListTitles(item) {
+  return [item.title?.english, item.title?.romaji, item.title?.native]
+    .filter(Boolean)
+    .map(normalizeTitle);
+}
 
 async function findAnimeByTitle(title, key) {
   try {
@@ -259,7 +282,10 @@ async function getHomeCollections() {
   const romanceAnime = (result.data?.romanceAnime?.media || [])
     .filter(isSafeAniListAnime);
 
-  return { airingShows: safeAiringShows, popularMovies, romanceAnime };
+  const popularSeries = (result.data?.popularSeries?.media || [])
+    .filter(isSafeAniListAnime);
+
+  return { airingShows: safeAiringShows, popularSeries, popularMovies, romanceAnime };
 }
 
 export default async function Home({ searchParams }) {
@@ -269,6 +295,7 @@ export default async function Home({ searchParams }) {
   let movies = [];
   let shows = [];
   let airingShows = [];
+  let popularSeries = [];
   let moreShows = [];
   let popularMovies = [];
   let romanceAnime = [];
@@ -290,7 +317,7 @@ export default async function Home({ searchParams }) {
       getHomeCollections(),
     ]);
     shows = popularShows;
-    ({ airingShows, popularMovies, romanceAnime } = homeCollections);
+    ({ airingShows, popularSeries, popularMovies, romanceAnime } = homeCollections);
     const blackCloverSeason = airingShows.find((show) =>
       [
         show.title?.english,
@@ -341,10 +368,21 @@ export default async function Home({ searchParams }) {
       ...moreShows.map((show) => normalizeTitle(show.name || show.original_name)),
     ]);
     romanceAnime = romanceAnime.filter((item) =>
-      ![item.title?.english, item.title?.romaji, item.title?.native]
-        .filter(Boolean)
-        .some((title) => alreadyFeaturedTitles.has(normalizeTitle(title)))
+      !getAniListTitles(item).some((title) => alreadyFeaturedTitles.has(title))
     );
+    const popularSeriesTitles = new Set([
+      ...alreadyFeaturedTitles,
+      ...popularMovies.flatMap(getAniListTitles),
+      ...romanceAnime.flatMap(getAniListTitles),
+    ]);
+    popularSeries = popularSeries
+      .filter((item) => {
+        const titles = getAniListTitles(item);
+        if (titles.some((title) => popularSeriesTitles.has(title))) return false;
+        titles.forEach((title) => popularSeriesTitles.add(title));
+        return true;
+      })
+      .slice(0, POPULAR_SERIES_LIMIT);
   }
 
   const spotlightShows = !q
@@ -422,6 +460,26 @@ export default async function Home({ searchParams }) {
 
       {!q && (
         <>
+          {popularSeries.length > 0 && (
+            <section className="catalog-section" aria-labelledby="popular-series-title">
+              <div className="section-heading">
+                <div>
+                  <span className="section-eyebrow">MORE TO DISCOVER</span>
+                  <h2 id="popular-series-title">Popular Anime Series</h2>
+                </div>
+                <div className="section-heading-actions">
+                  <Link className="section-more-link" href="/anime">
+                    View all <span aria-hidden="true">→</span>
+                  </Link>
+                </div>
+              </div>
+              <div className="poster-grid home-poster-row">
+                {popularSeries.map((anime) => (
+                  <AniListCard key={anime.id} item={anime} />
+                ))}
+              </div>
+            </section>
+          )}
           {popularMovies.length > 0 && (
             <section className="catalog-section" aria-labelledby="popular-movies-title">
               <div className="section-heading">
