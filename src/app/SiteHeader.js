@@ -14,7 +14,6 @@ export default function SiteHeader() {
     pathname.startsWith("/tv/") ||
     pathname.startsWith("/movie/") ||
     pathname.startsWith("/watch/");
-  const isManga = pathname === "/manga" || pathname.startsWith("/manga/");
   const isMyList = pathname === "/my-list";
   const isLeaderboard = pathname === "/leaderboard";
 
@@ -45,13 +44,6 @@ export default function SiteHeader() {
           <Link href="/anime?sort=first_air_date.desc">Latest</Link>
           <Link href="/anime?type=movie">Movies</Link>
           <Link
-            className={isManga ? "home-primary-nav-active" : undefined}
-            href="/manga"
-            aria-current={isManga ? "page" : undefined}
-          >
-            Manga
-          </Link>
-          <Link
             className={isMyList ? "home-primary-nav-active" : undefined}
             href="/my-list"
             aria-current={isMyList ? "page" : undefined}
@@ -68,13 +60,6 @@ export default function SiteHeader() {
         </nav>
         <SearchBar />
         <div className="topbar-actions">
-          <Link
-            className={`topbar-link manga-link${isManga ? " manga-link-active" : ""}`}
-            href="/manga"
-            aria-current={isManga ? "page" : undefined}
-          >
-            Manga
-          </Link>
           <Link className="topbar-link my-list-link" href="/my-list">
             My List
           </Link>
