@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import AddToMyListButton from "./AddToMyListButton";
 
 export default function MangaCard({ item }) {
   const title =
@@ -10,19 +9,10 @@ export default function MangaCard({ item }) {
     "Untitled manga";
   const poster = item.coverImage?.large;
   const rating = Number(item.averageScore) / 10;
-  const savedItem = {
-    id: `anilist-manga-${item.id}`,
-    mediaType: "manga",
-    title,
-    year: item.startDate?.year || null,
-    format: "Manga",
-    poster,
-    href: `/manga/${item.id}`,
-  };
 
   return (
     <article className="poster-card manga-card">
-      <Link className="poster-card-link" href={savedItem.href}>
+      <Link className="poster-card-link" href={`/manga/${item.id}`}>
         <div className="poster-art">
           {poster ? (
             <Image
@@ -46,12 +36,11 @@ export default function MangaCard({ item }) {
         </div>
         <div className="poster-title">{title}</div>
         <div className="poster-meta">
-          <span>{savedItem.year || "Manga"}</span>
+          <span>{item.startDate?.year || "Manga"}</span>
           <span className="poster-meta-dot" aria-hidden="true">·</span>
           <span>{item.chapters ? `${item.chapters} chapters` : "Manga"}</span>
         </div>
       </Link>
-      <AddToMyListButton item={savedItem} />
     </article>
   );
 }

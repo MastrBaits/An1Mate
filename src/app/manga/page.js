@@ -1,6 +1,5 @@
 import Link from "next/link";
 import MangaCard from "../MangaCard";
-import MangaProgressShelf from "./MangaProgress";
 import { getAniListMangaPage, MANGA_GENRES } from "@/lib/anilist-manga";
 
 const MAX_PAGE = 500;
@@ -49,6 +48,15 @@ export default async function BrowseManga({ searchParams }) {
 
   return (
     <main className="site-shell manga-shell">
+      <section className="manga-heading">
+        <span className="section-eyebrow">OFFICIAL READING OPTIONS</span>
+        <h1>Browse manga</h1>
+        <p>
+          Discover manga and find official publisher catalogs where you can read
+          it. Availability varies by title and region.
+        </p>
+      </section>
+
       <form className="manga-filters" action="/manga" method="get">
         <label className="manga-search-field">
           <span>Search titles</span>
@@ -83,7 +91,6 @@ export default async function BrowseManga({ searchParams }) {
       </form>
 
       <section className="browse-section" aria-label="Manga catalog">
-        <MangaProgressShelf />
         {results.length > 0 ? (
           <div className="poster-grid browse-grid">
             {results.map((item) => <MangaCard key={item.id} item={item} />)}

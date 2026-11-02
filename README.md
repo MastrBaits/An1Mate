@@ -41,14 +41,3 @@ shared between matching AniList and TMDB pages by using the TMDB series or movie
 ID when available; AniList-only titles use their AniList ID. Signed-in users
 can post comments up to 1,000 characters, and the latest 100 comments are
 displayed.
-
-## Manga
-
-The Manga section at `/manga` provides a searchable, filterable catalog using
-AniList metadata. Manga detail pages link to search results at MANGA Plus by
-SHUEISHA, VIZ, and Kodansha so readers can find official editions. Publisher
-availability varies by title and region; chapters are read on the publisher's
-site, not hosted by An1Mate. Manga can be added to the Manga section of My List.
-Readers can save their last-read chapter on a manga detail page and resume from
-the Continue Reading shelf on `/manga`; signed-in progress syncs with the
-profile.

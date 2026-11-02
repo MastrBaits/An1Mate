@@ -36,13 +36,6 @@ export default function SiteHeader() {
             Home
           </Link>
           <Link
-            className={isManga ? "home-primary-nav-active" : undefined}
-            href="/manga"
-            aria-current={isManga ? "page" : undefined}
-          >
-            Manga
-          </Link>
-          <Link
             className={isBrowse ? "home-primary-nav-active" : undefined}
             href="/anime"
             aria-current={isBrowse ? "page" : undefined}
@@ -51,6 +44,13 @@ export default function SiteHeader() {
           </Link>
           <Link href="/anime?sort=first_air_date.desc">Latest</Link>
           <Link href="/anime?type=movie">Movies</Link>
+          <Link
+            className={isManga ? "home-primary-nav-active" : undefined}
+            href="/manga"
+            aria-current={isManga ? "page" : undefined}
+          >
+            Manga
+          </Link>
           <Link
             className={isMyList ? "home-primary-nav-active" : undefined}
             href="/my-list"

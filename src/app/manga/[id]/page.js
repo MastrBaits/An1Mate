@@ -2,8 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAniListMangaById } from "@/lib/anilist-manga";
-import AddToMyListButton from "../../AddToMyListButton";
-import { MangaProgressControl } from "../MangaProgress";
 
 const OFFICIAL_CATALOGS = [
   {
@@ -74,15 +72,6 @@ export default async function MangaDetails({ params }) {
   const title = getTitle(manga);
   const poster = manga.coverImage?.extraLarge || manga.coverImage?.large;
   const description = cleanDescription(manga.description);
-  const savedItem = {
-    id: `anilist-manga-${manga.id}`,
-    mediaType: "manga",
-    title,
-    year: manga.startDate?.year || null,
-    format: "Manga",
-    poster,
-    href: `/manga/${manga.id}`,
-  };
   const facts = [
     { label: "Status", value: formatStatus(manga.status) },
     { label: "Chapters", value: manga.chapters || "Unknown" },
@@ -129,20 +118,6 @@ export default async function MangaDetails({ params }) {
             </ul>
           )}
           {description && <p className="manga-description">{description}</p>}
-
-          <div className="manga-detail-actions">
-            <AddToMyListButton item={savedItem} />
-            <span>Save this manga to My List</span>
-          </div>
-
-          <MangaProgressControl
-            manga={{
-              id: manga.id,
-              title,
-              poster,
-              chapters: manga.chapters,
-            }}
-          />
 
           <section className="manga-reading-options" aria-labelledby="official-reading-heading">
             <h2 id="official-reading-heading">Find it at an official publisher</h2>
