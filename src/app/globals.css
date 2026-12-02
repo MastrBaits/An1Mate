@@ -9479,6 +9479,7 @@ summary:focus-visible {
 @media (min-width: 701px) {
   .featured-home .spotlight-content {
     padding-top: 0;
+    transform: translateY(clamp(36px, 6vh, 64px));
   }
 }
 
