@@ -196,8 +196,13 @@ export default function EpisodePicker({
                       )}
                     </span>
                     <span className="episode-row-copy">
-                      <span className="episode-row-number">
-                        Episode {episodeNumber}
+                      <span className="episode-row-heading">
+                        <span className="episode-row-number">
+                          Episode {episodeNumber}
+                        </span>
+                        {isActive && (
+                          <span className="episode-row-playing">Now playing</span>
+                        )}
                       </span>
                       <span className="episode-row-title">
                         {details?.name || `Episode ${episodeNumber}`}
@@ -208,9 +213,6 @@ export default function EpisodePicker({
                         </span>
                       )}
                     </span>
-                    {isActive && (
-                      <span className="episode-row-playing">Now playing</span>
-                    )}
                   </Link>
                 );
               }

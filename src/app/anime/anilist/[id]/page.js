@@ -6,8 +6,18 @@ import { isAnime } from "@/lib/tmdb";
 import AnimeInfo from "../../AnimeInfo";
 
 const SEASON_WATCH_LISTINGS = {
-  195604: { id: 73223, season: 2 },
+  195604: { id: 73223, season: 2, displayTitle: "Black Clover" },
 };
+
+function getDisplayTitle(media) {
+  return (
+    SEASON_WATCH_LISTINGS[media.id]?.displayTitle ||
+    media.title.english ||
+    media.title.romaji ||
+    media.title.native ||
+    "Anime"
+  );
+}
 
 function normalizeTitle(title) {
   return (title || "")
@@ -72,24 +82,20 @@ export async function generateMetadata({ params }) {
   const { id } = await params;
   const media = await getAniListMediaById(id);
   if (!media || media.isAdult) return { title: "Anime not found" };
-  const title =
-    media.title.english || media.title.romaji || media.title.native;
+  const title = getDisplayTitle(media);
   return {
     title,
     description: cleanDescription(media.description) || `Anime details for ${title}.`,
   };
 }
 
-export default async function AniListAnimeInfo({ params }) {
+export default async function AniListAnimeInfo({ params, searchParams }) {
   const { id } = await params;
+  const query = await searchParams;
   const animeMetadata = await getAniListMediaById(id);
   if (!animeMetadata || animeMetadata.isAdult) notFound();
 
-  const title =
-    animeMetadata.title.english ||
-    animeMetadata.title.romaji ||
-    animeMetadata.title.native ||
-    "Anime";
+  const title = getDisplayTitle(animeMetadata);
   const isSeries = animeMetadata.format !== "MOVIE";
   const kind = isSeries ? "tv" : "movie";
   const poster =
@@ -142,17 +148,27 @@ export default async function AniListAnimeInfo({ params }) {
     };
   }
 
-  let seasonNumber = seasonWatchListing?.season;
+  const seasonOptions =
+    tmdbMatch && !tmdbMatch.isMovie
+      ? (media.seasons || []).filter((season) => season.season_number > 0)
+      : [];
+  const defaultSeasonNumber =
+    seasonWatchListing?.season || seasonOptions[0]?.season_number || 1;
+  const requestedSeasonNumber =
+    typeof query?.season === "string" ? Number(query.season) : null;
+  const seasonNumber = seasonOptions.some(
+    (season) => season.season_number === requestedSeasonNumber
+  )
+    ? requestedSeasonNumber
+    : defaultSeasonNumber;
   let episodeDetails = [];
   let watchHref = tmdbMatch
     ? `/${tmdbMatch.isMovie ? "movie" : "tv"}/${tmdbMatch.id}`
-    : null;
+    : isSeries
+      ? `/anime/watch/${animeMetadata.id}`
+      : null;
 
   if (tmdbMatch && !tmdbMatch.isMovie) {
-    const firstSeason = (media.seasons || []).find(
-      (season) => season.season_number > 0
-    );
-    seasonNumber ||= firstSeason?.season_number || 1;
     watchHref = `/tv/${tmdbMatch.id}?s=${seasonNumber}`;
     try {
       const { data } = await axios.get(
@@ -168,15 +184,33 @@ export default async function AniListAnimeInfo({ params }) {
     }
   }
 
+  if (
+    isSeries &&
+    !tmdbMatch &&
+    Number.isSafeInteger(animeMetadata.episodes) &&
+    animeMetadata.episodes > 0
+  ) {
+    episodeDetails = Array.from(
+      { length: animeMetadata.episodes },
+      (_, index) => ({ episode_number: index + 1 })
+    );
+  }
+
   return (
     <AnimeInfo
       media={media}
       animeMetadata={animeMetadata}
+      displayTitle={title}
       kind={kind}
       episodeDetails={episodeDetails}
       episodeCount={episodeDetails.length || undefined}
       seasonNumber={seasonNumber || 1}
+      seasonOptions={seasonOptions}
+      seasonHref={`/anime/anilist/${animeMetadata.id}`}
       watchHref={watchHref}
+      episodeWatchHref={
+        isSeries && !tmdbMatch ? `/anime/watch/${animeMetadata.id}` : undefined
+      }
       backHref="/anime?source=anilist"
       listItemId={`anilist-${animeMetadata.id}`}
     />

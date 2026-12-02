@@ -8,6 +8,7 @@ import { useProfile } from "./ProfileProvider";
 import {
   readStoredWatchProgress,
   WATCH_PROGRESS_EVENT,
+  writeWatchProgress,
 } from "./watch-progress-storage";
 
 export default function ContinueWatching() {
@@ -19,6 +20,7 @@ export default function ContinueWatching() {
   });
   const [items, setItems] = useState([]);
   const [loadError, setLoadError] = useState("");
+  const [removingMediaId, setRemovingMediaId] = useState(null);
   const progressEntries =
     progressState.userId === userId ? progressState.entries : [];
   const currentLoadError =
@@ -119,6 +121,22 @@ export default function ContinueWatching() {
   const visibleItems = items.filter((item) =>
     progressEntries.some((entry) => entry.media_id === item.media_id)
   );
+
+  function removeItem(mediaId, progress) {
+    setRemovingMediaId(mediaId);
+    setLoadError("");
+    try {
+      writeWatchProgress(mediaId, { ...progress, last: null }, userId);
+      setItems((currentItems) =>
+        currentItems.filter((item) => item.media_id !== mediaId)
+      );
+    } catch {
+      setLoadError("Could not remove this title. Check your browser storage settings.");
+    } finally {
+      setRemovingMediaId(null);
+    }
+  }
+
   if (loading || !userId || (!visibleItems.length && !currentLoadError)) return null;
 
   return (
@@ -140,32 +158,42 @@ export default function ContinueWatching() {
             const href = `/tv/${mediaId}?s=${season}&e=${episode}`;
 
             return (
-              <Link
-                className="continue-watching-card"
-                href={href}
-                key={mediaId}
-                aria-label={`Continue ${media.name}, season ${season}, episode ${episode}`}
-              >
-                {imageUrl ? (
-                  <Image
-                    className="continue-watching-image"
-                    src={imageUrl}
-                    alt=""
-                    width={780}
-                    height={439}
-                    sizes="(max-width: 700px) 85vw, 360px"
-                    unoptimized
-                  />
-                ) : (
-                  <span className="continue-watching-placeholder" aria-hidden="true">
-                    {media.name}
+              <div className="continue-watching-card" key={mediaId}>
+                <Link
+                  className="continue-watching-link"
+                  href={href}
+                  aria-label={`Continue ${media.name}, season ${season}, episode ${episode}`}
+                >
+                  {imageUrl ? (
+                    <Image
+                      className="continue-watching-image"
+                      src={imageUrl}
+                      alt=""
+                      width={780}
+                      height={439}
+                      sizes="(max-width: 700px) 85vw, 360px"
+                      unoptimized
+                    />
+                  ) : (
+                    <span className="continue-watching-placeholder" aria-hidden="true">
+                      {media.name}
+                    </span>
+                  )}
+                  <span className="continue-watching-copy">
+                    <strong>{media.name}</strong>
+                    <span>Episode {episode} · Season {season}</span>
                   </span>
-                )}
-                <span className="continue-watching-copy">
-                  <strong>{media.name}</strong>
-                  <span>Episode {episode} · Season {season}</span>
-                </span>
-              </Link>
+                </Link>
+                <button
+                  className="poster-list-button continue-watching-remove-button"
+                  type="button"
+                  aria-label={`Remove ${media.name} from Continue Watching`}
+                  disabled={removingMediaId === mediaId}
+                  onClick={() => removeItem(mediaId, progress)}
+                >
+                  ×
+                </button>
+              </div>
             );
           })}
         </div>

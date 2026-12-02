@@ -83,6 +83,8 @@ export default function ServerPlayer({
             title={`Anime movie player — ${servers[activeIndex].name}`}
             allowFullScreen
             allow="autoplay; fullscreen; picture-in-picture"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock allow-orientation-lock"
+            referrerPolicy="no-referrer"
           />
         </div>
       )}

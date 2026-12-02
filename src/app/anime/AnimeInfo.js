@@ -31,9 +31,13 @@ function cleanDescription(description) {
 export default function AnimeInfo({
   media,
   animeMetadata,
+  displayTitle,
   kind,
   episodeDetails = [],
   episodeCount: episodeCountOverride,
+  seasonOptions = [],
+  seasonHref,
+  episodeWatchHref,
   seasonNumber = 1,
   watchHref: watchHrefOverride,
   backHref = "/",
@@ -42,6 +46,7 @@ export default function AnimeInfo({
   const isSeries = kind === "tv";
   const tmdbTitle = isSeries ? media.name : media.title;
   const title =
+    displayTitle ||
     animeMetadata?.title?.english ||
     animeMetadata?.title?.romaji ||
     animeMetadata?.title?.native ||
@@ -51,8 +56,8 @@ export default function AnimeInfo({
     (isSeries ? media.first_air_date : media.release_date)?.slice(0, 4);
   const tmdbEpisodeCount = Number(media.number_of_episodes) || null;
   const episodeCount =
-    Number(episodeCountOverride) ||
     animeMetadata?.episodes ||
+    Number(episodeCountOverride) ||
     tmdbEpisodeCount;
   const description = cleanDescription(
     animeMetadata?.description || media.overview
@@ -175,8 +180,11 @@ export default function AnimeInfo({
               <EpisodeGallery
                 showId={media.id}
                 seasonNumber={seasonNumber}
+                seasonOptions={seasonOptions}
+                seasonHref={seasonHref}
                 episodes={episodeDetails}
                 episodeCount={episodeCount}
+                episodeWatchHref={episodeWatchHref}
               />
             )}
             <section className="info-section" id="about">

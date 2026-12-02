@@ -169,7 +169,29 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="site-shell profile-shell">
+    <main className={`site-shell profile-shell${user ? " profile-shell-member" : " profile-shell-auth"}`}>
+      {!user && (
+        <aside className="profile-welcome" aria-label="An1Mate account benefits">
+          <Link className="profile-welcome-brand" href="/">
+            <span className="profile-welcome-mark" aria-hidden="true">A</span>
+            <span>An1Mate</span>
+          </Link>
+          <div className="profile-welcome-copy">
+            <span className="profile-welcome-eyebrow">YOUR ANIME, IN SYNC</span>
+            <h2>Every story, right where you left it.</h2>
+            <p>One account keeps your anime journey moving, wherever you watch.</p>
+          </div>
+          <ul className="profile-benefits">
+            <li><span aria-hidden="true">01</span> Pick up where you left off</li>
+            <li><span aria-hidden="true">02</span> Keep your watchlist close</li>
+            <li><span aria-hidden="true">03</span> Your progress, across devices</li>
+          </ul>
+          <div className="profile-welcome-foot">
+            <span className="profile-welcome-pulse" aria-hidden="true" />
+            YOUR NEXT EPISODE IS WAITING
+          </div>
+        </aside>
+      )}
       <section className="profile-panel" aria-labelledby="profile-heading">
         <span className="section-eyebrow">YOUR AN1MATE ACCOUNT</span>
         <h1 id="profile-heading">

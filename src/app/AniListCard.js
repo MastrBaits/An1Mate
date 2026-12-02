@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import AddToMyListButton from "./AddToMyListButton";
+import PosterImage from "./PosterImage";
 
 export default function AniListCard({ item }) {
   const animeTitle =
@@ -24,13 +24,12 @@ export default function AniListCard({ item }) {
       <Link className="poster-card-link" href={savedItem.href}>
         <div className="poster-art">
           {poster ? (
-            <Image
+            <PosterImage
               src={poster}
               alt={`${animeTitle} poster`}
               width={342}
               height={513}
               sizes="(max-width: 640px) 42vw, (max-width: 1000px) 22vw, 190px"
-              unoptimized
             />
           ) : (
             <div className="anilist-poster-placeholder" aria-label={`${animeTitle} poster unavailable`}>

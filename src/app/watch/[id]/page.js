@@ -22,8 +22,7 @@ export default async function WatchMovie({ params }) {
           className="w-full h-[500px] border-none rounded-lg"
           allowFullScreen
           allow="autoplay; fullscreen; picture-in-picture"
-          // sandbox to stop popunder ads
-          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock allow-downloads allow-modals allow-orientation-lock"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-pointer-lock allow-orientation-lock"
           referrerPolicy="no-referrer"
         />
       </div>

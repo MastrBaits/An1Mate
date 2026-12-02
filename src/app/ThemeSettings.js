@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { applyAccentColor } from "./theme-color";
+import { applyAccentColor, normalizeAccentColor } from "./theme-color";
 
 const STORAGE_KEY = "animate-accent-color";
-const DEFAULT_COLOR = "#744625";
+const DEFAULT_COLOR = "#4a4a4a";
 const PRESET_COLORS = [
   { name: "Red", value: "#ff454f" },
   { name: "Rose", value: "#f43f5e" },
   { name: "Pink", value: "#ec4899" },
-  { name: "Violet", value: "#a855f7" },
-  { name: "Indigo", value: "#6366f1" },
+  { name: "Charcoal", value: "#5a5a5a" },
+  { name: "Graphite", value: "#454545" },
   { name: "Blue", value: "#3b82f6" },
   { name: "Sky", value: "#0ea5e9" },
   { name: "Teal", value: "#14b8a6" },
@@ -70,7 +70,7 @@ function readSavedColor() {
   try {
     const savedColor = window.localStorage.getItem(STORAGE_KEY);
     return savedColor && /^#[\da-f]{6}$/i.test(savedColor)
-      ? savedColor
+      ? normalizeAccentColor(savedColor)
       : DEFAULT_COLOR;
   } catch (error) {
     console.error("Could not load the saved theme color.", error);
@@ -231,7 +231,7 @@ export default function ThemeSettings() {
             <input
               type="text"
               value={hexDraft}
-              placeholder="#744625"
+              placeholder="#4a4a4a"
               maxLength={7}
               spellCheck={false}
               autoComplete="off"
@@ -248,7 +248,7 @@ export default function ThemeSettings() {
             <span className="theme-hex-help" id="theme-hex-help">
               {hexDraft.length > 0 && !/^#?[\da-f]{6}$/i.test(hexDraft)
                 ? "Enter 6 hex digits, with or without #."
-                : "Example: #a855f7"}
+                : "Example: #4a4a4a"}
             </span>
           </label>
           <div className="theme-color-presets" aria-label="Color presets">

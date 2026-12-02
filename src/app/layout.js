@@ -24,6 +24,11 @@ export default function RootLayout({ children }) {
         <ProfileProvider>
           <SiteHeader />
           {children}
+          <footer className="site-footer site-shell">
+            <span className="footer-brand">An1Mate</span>
+            <span>Discover your next favorite anime.</span>
+            <a href="#top">Back to top ↑</a>
+          </footer>
           <Analytics />
           {ENABLE_POPUNDER_ADS && (
             <Script

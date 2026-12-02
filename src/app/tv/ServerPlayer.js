@@ -13,6 +13,7 @@ export default function ServerPlayer({
   episode,
   animeId,
   animeLookupError,
+  claimXp = true,
 }) {
   const [activeServer, setActiveServer] = useState(0);
   const [audio, setAudio] = useState("sub");
@@ -92,11 +93,12 @@ export default function ServerPlayer({
           </details>
         )}
         <p className="server-notice">
-          Streaming servers are third-party services. Some show pop-up ads, and
-          blocking them can prevent playback. Try another server or use your
-          browser’s pop-up blocker.
+          Playback is provided by third-party servers; availability and behavior
+          may vary. Switch servers if playback fails.
         </p>
-        <EpisodeXpClaim showId={showId} season={season} episode={episode} />
+        {claimXp && (
+          <EpisodeXpClaim showId={showId} season={season} episode={episode} />
+        )}
       </div>
 
       {!animeId && animeLookupError && (

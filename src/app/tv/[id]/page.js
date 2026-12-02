@@ -1,6 +1,6 @@
 import axios from "axios";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { isAnime } from "@/lib/tmdb";
 import { findAniListIdForSeason } from "@/lib/anilist";
 import AnimeComments from "../../anime/AnimeComments";
@@ -10,6 +10,12 @@ import ServerPlayer from "../ServerPlayer";
 export default async function WatchTV({ params, searchParams }) {
   const { id } = await params;
   const sp = await searchParams;
+  const aniListId = /^anilist-(\d+)$/.exec(id)?.[1];
+  if (aniListId) {
+    const episode = typeof sp?.e === "string" ? sp.e : "1";
+    redirect(`/anime/watch/${aniListId}?e=${encodeURIComponent(episode)}`);
+  }
+
   const season = sp?.s || "1";
   const key = process.env.NEXT_PUBLIC_TMDB_API_KEY;
 

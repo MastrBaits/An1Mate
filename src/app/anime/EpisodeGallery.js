@@ -7,8 +7,11 @@ import { useMemo, useState } from "react";
 export default function EpisodeGallery({
   showId,
   seasonNumber,
+  seasonOptions = [],
+  seasonHref,
   episodes,
   episodeCount,
+  episodeWatchHref,
 }) {
   const [query, setQuery] = useState("");
   const [newestFirst, setNewestFirst] = useState(false);
@@ -33,6 +36,26 @@ export default function EpisodeGallery({
         <div>
           <span className="section-eyebrow">SEASON {seasonNumber}</span>
           <h2 id="episodes-title">Episodes</h2>
+          {seasonOptions.length > 1 && (
+            <nav className="info-season-switcher" aria-label="Select season">
+              {seasonOptions.map((season) => (
+                <Link
+                  key={season.season_number}
+                  href={`${seasonHref}?season=${season.season_number}`}
+                  aria-current={
+                    season.season_number === seasonNumber ? "page" : undefined
+                  }
+                  className={`info-season-link${
+                    season.season_number === seasonNumber
+                      ? " info-season-link-active"
+                      : ""
+                  }`}
+                >
+                  Season {season.season_number}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
         <span className="info-episode-count">
           {episodeCount || episodes.length} episodes
@@ -69,7 +92,11 @@ export default function EpisodeGallery({
             return (
               <Link
                 className="info-episode-card"
-                href={`/tv/${showId}?s=${seasonNumber}&e=${episodeNumber}`}
+                href={
+                  episodeWatchHref
+                    ? `${episodeWatchHref}?e=${episodeNumber}`
+                    : `/tv/${showId}?s=${seasonNumber}&e=${episodeNumber}`
+                }
                 key={episode.id || `${seasonNumber}-${episodeNumber}`}
               >
                 <span className="info-episode-image">

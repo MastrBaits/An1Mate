@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ProfileMenu from "./ProfileMenu";
@@ -20,11 +21,16 @@ export default function SiteHeader() {
   return (
     <div className="site-shell site-header-shell home-shell">
       <header className="topbar">
-        <Link className="brand" href="/">
-          <span>
-            An<span className="brand-one">1</span>
-            <span className="brand-accent">Mate</span>
-          </span>
+        <Link className="brand" href="/" aria-label="An1Mate home">
+          <Image
+            className="brand-logo"
+            src="/an1mate-mark.png"
+            alt=""
+            width={36}
+            height={36}
+            priority
+          />
+          <span className="brand-wordmark">An1Mate</span>
         </Link>
         <nav className="home-primary-nav" aria-label="Main navigation">
           <Link
@@ -41,7 +47,6 @@ export default function SiteHeader() {
           >
             Browse
           </Link>
-          <Link href="/anime?sort=first_air_date.desc">Latest</Link>
           <Link href="/anime?type=movie">Movies</Link>
           <Link
             className={isMyList ? "home-primary-nav-active" : undefined}

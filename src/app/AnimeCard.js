@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import AddToMyListButton from "./AddToMyListButton";
+import PosterImage from "./PosterImage";
 
 export default function AnimeCard({ item }) {
   const isMovie = Boolean(item.title);
@@ -23,13 +23,12 @@ export default function AnimeCard({ item }) {
     <article className="poster-card">
       <Link className="poster-card-link" href={savedItem.href}>
         <div className="poster-art">
-          <Image
+          <PosterImage
             src={savedItem.poster}
             alt={`${name} poster`}
             width={342}
             height={513}
             sizes="(max-width: 640px) 42vw, (max-width: 1000px) 22vw, 190px"
-            unoptimized
           />
           {rating > 0 && (
             <span className="poster-rating" aria-label={`Rated ${rating.toFixed(1)} out of 10`}>

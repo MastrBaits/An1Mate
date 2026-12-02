@@ -123,7 +123,7 @@ function isSafeAniListAnime(item) {
   );
 }
 
-const FEATURED_SERIES_LIMIT = 14;
+const FEATURED_SERIES_LIMIT = 18;
 const POPULAR_STARTER_TITLES = [
   "Black Clover",
   "One Piece",
@@ -296,6 +296,7 @@ export default async function Home({ searchParams }) {
   let shows = [];
   let airingShows = [];
   let popularSeries = [];
+  let featuredPopularSeries = [];
   let moreShows = [];
   let popularMovies = [];
   let romanceAnime = [];
@@ -375,7 +376,7 @@ export default async function Home({ searchParams }) {
       ...popularMovies.flatMap(getAniListTitles),
       ...romanceAnime.flatMap(getAniListTitles),
     ]);
-    popularSeries = popularSeries
+    const deduplicatedPopularSeries = popularSeries
       .filter((item) => {
         const titles = getAniListTitles(item);
         if (titles.some((title) => popularSeriesTitles.has(title))) return false;
@@ -383,6 +384,8 @@ export default async function Home({ searchParams }) {
         return true;
       })
       .slice(0, POPULAR_SERIES_LIMIT);
+    featuredPopularSeries = deduplicatedPopularSeries.slice(0, 6);
+    popularSeries = deduplicatedPopularSeries.slice(6);
   }
 
   const spotlightShows = !q
@@ -414,7 +417,10 @@ export default async function Home({ searchParams }) {
             : null,
           href: `/anime/tv/${show.id}`,
           watchHref: `/tv/${show.id}`,
-          year: show.first_air_date?.slice(0, 4) || null,
+          year:
+            show.promotedAniListSeason?.seasonYear ||
+            show.first_air_date?.slice(0, 4) ||
+            null,
           rating: Number(show.vote_average) || null,
           genres: (show.genre_ids || [])
             .map((genreId) => GENRE_NAMES[genreId])
@@ -448,7 +454,10 @@ export default async function Home({ searchParams }) {
               ? <AniListCard key={`anilist-${s.promotedAniListSeason.id}`} item={s.promotedAniListSeason} />
               : <AnimeCard key={s.id} item={s} />
           ))}
-          {shows.length === 0 && (
+          {featuredPopularSeries.map((anime) => (
+            <AniListCard key={`featured-${anime.id}`} item={anime} />
+          ))}
+          {shows.length === 0 && featuredPopularSeries.length === 0 && (
             <div className="empty-state">
               <span aria-hidden="true">⌕</span>
               <p>No anime series found{q ? ` for “${q}”` : ""}.</p>

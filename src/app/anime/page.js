@@ -189,7 +189,6 @@ export default async function BrowseAnime({ searchParams }) {
           value={sort}
           options={sortOptions}
         />
-        <button className="browse-filter-button" type="submit">Apply filters</button>
       </form>
 
       <section className="browse-section" aria-label={title}>

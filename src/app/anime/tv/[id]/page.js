@@ -14,19 +14,27 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default async function AnimeSeriesInfo({ params }) {
+export default async function AnimeSeriesInfo({ params, searchParams }) {
   const { id } = await params;
+  const query = await searchParams;
   const { media } = await getAnimeDetails(id, "tv");
   if (!isAnime(media)) notFound();
 
-  const firstSeason = (media.seasons || []).find(
+  const seasons = (media.seasons || []).filter(
     (season) => season.season_number > 0
   );
+  const requestedSeasonNumber =
+    typeof query?.season === "string" ? Number(query.season) : null;
+  const seasonNumber = seasons.some(
+    (season) => season.season_number === requestedSeasonNumber
+  )
+    ? requestedSeasonNumber
+    : seasons[0]?.season_number || 1;
   let episodeDetails = [];
-  if (firstSeason) {
+  if (seasons.length > 0) {
     try {
       const { data } = await axios.get(
-        `https://api.themoviedb.org/3/tv/${encodeURIComponent(id)}/season/${firstSeason.season_number}`,
+        `https://api.themoviedb.org/3/tv/${encodeURIComponent(id)}/season/${seasonNumber}`,
         { params: { api_key: process.env.NEXT_PUBLIC_TMDB_API_KEY } }
       );
       episodeDetails = Array.isArray(data.episodes) ? data.episodes : [];
@@ -51,8 +59,11 @@ export default async function AnimeSeriesInfo({ params }) {
       animeMetadata={animeMetadata}
       kind="tv"
       episodeDetails={episodeDetails}
-      episodeCount={episodeDetails.length || undefined}
-      seasonNumber={firstSeason?.season_number || 1}
+      episodeCount={media.number_of_episodes || undefined}
+      seasonNumber={seasonNumber}
+      seasonOptions={seasons}
+      seasonHref={`/anime/tv/${id}`}
+      watchHref={`/tv/${id}?s=${seasonNumber}`}
     />
   );
 }

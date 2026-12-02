@@ -7,20 +7,31 @@ import AddToMyListButton from "./AddToMyListButton";
 export default function SpotlightCarousel({ slides }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [previousSlide, setPreviousSlide] = useState(null);
-  const activeSlide = slides[activeIndex];
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const activeSlide = slides?.[activeIndex];
 
   useEffect(() => {
-    if (slides.length < 2) {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setReducedMotion(mediaQuery.matches);
+
+    updatePreference();
+    mediaQuery.addEventListener("change", updatePreference);
+    return () => mediaQuery.removeEventListener("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    if (!slides?.length || slides.length < 2 || reducedMotion || isPaused) {
       return undefined;
     }
 
     const timeout = window.setTimeout(() => {
       setPreviousSlide(slides[activeIndex]);
       setActiveIndex((index) => (index + 1) % slides.length);
-    }, 7000);
+    }, 6500);
 
     return () => window.clearTimeout(timeout);
-  }, [activeIndex, slides]);
+  }, [activeIndex, reducedMotion, slides, isPaused]);
 
   useEffect(() => {
     if (!previousSlide) return undefined;
@@ -29,11 +40,39 @@ export default function SpotlightCarousel({ slides }) {
     return () => window.clearTimeout(timeout);
   }, [previousSlide]);
 
+  function showSlide(index) {
+    if (index === activeIndex) return;
+    setPreviousSlide(slides[activeIndex]);
+    setActiveIndex(index);
+  }
+
+  function handleKeyDown(event) {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showPrevious();
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showNext();
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      showSlide(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      showSlide(slides.length - 1);
+    }
+  }
+
+  if (!activeSlide) return null;
+
   return (
     <section
       className="spotlight"
       aria-label={`Featured anime ${activeIndex + 1} of ${slides.length}`}
       aria-roledescription="carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
       {previousSlide?.backdrop && (
         <div
@@ -52,6 +91,10 @@ export default function SpotlightCarousel({ slides }) {
         />
       )}
       <div className="spotlight-content" key={activeSlide.id}>
+        <div className="spotlight-kicker">
+          <span className="live-dot" aria-hidden="true" />
+          Featured today
+        </div>
         <h1>{activeSlide.title}</h1>
         <div className="spotlight-meta" aria-label="Anime details">
           {activeSlide.rating > 0 && (

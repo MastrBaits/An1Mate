@@ -56,6 +56,7 @@ const DETAIL_QUERY = `
   query ($id: Int!) {
     Media(id: $id, type: ANIME) {
       id
+      idMal
       format
       episodes
       seasonYear
