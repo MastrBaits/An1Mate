@@ -6207,7 +6207,7 @@ body:has(.featured-home) {
   background-size: cover;
   filter: saturate(1.08) contrast(1.03);
   transform: scale(1.02);
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 
 .featured-home .spotlight-backdrop-previous {
@@ -6249,24 +6249,20 @@ body:has(.featured-home) {
 @keyframes spotlight-backdrop-enter {
   from {
     opacity: 0;
-    transform: scale(1.055);
   }
 
   to {
     opacity: 1;
-    transform: scale(1.02);
   }
 }
 
 @keyframes spotlight-content-smooth {
   from {
     opacity: 0;
-    transform: translateY(14px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -9479,7 +9475,7 @@ summary:focus-visible {
 @media (min-width: 701px) {
   .featured-home .spotlight-content {
     padding-top: 0;
-    transform: translateY(clamp(64px, 10vh, 100px));
+    transform: translateY(clamp(32px, 8vh, 80px));
   }
 }
 
@@ -9514,6 +9510,10 @@ summary:focus-visible {
 
 .featured-home .spotlight {
   overflow: visible;
+}
+
+.featured-home .spotlight-backdrop {
+  transform: none;
 }
 
 .featured-home .spotlight-backdrop,
