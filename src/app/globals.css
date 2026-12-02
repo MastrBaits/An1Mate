@@ -9510,3 +9510,19 @@ summary:focus-visible {
     flex-basis: min(260px, 78vw);
   }
 }
+
+.featured-home .spotlight {
+  overflow: visible;
+}
+
+.featured-home .spotlight-backdrop,
+.featured-home .spotlight::after {
+  inset: 0 0 -220px;
+}
+
+@media (max-width: 700px) {
+  .featured-home .spotlight-backdrop,
+  .featured-home .spotlight::after {
+    inset: 0 0 -160px;
+  }
+}
