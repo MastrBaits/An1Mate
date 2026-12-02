@@ -101,6 +101,7 @@ export default function AnimeInfo({
       <div className="info-content">
         <section className="info-hero">
           <aside className="info-sidebar">
+            <Link href={backHref} className="info-back-link" aria-label="Back to anime">←</Link>
             {poster && (
               <div className="info-poster">
                 <Image
@@ -126,7 +127,6 @@ export default function AnimeInfo({
           </aside>
 
           <div className="info-main">
-            <Link href={backHref} className="info-back-link" aria-label="Back to anime">←</Link>
             <div className="info-summary">
               <span className="section-eyebrow">{isSeries ? "ANIME SERIES" : "ANIME FILM"}</span>
               <h1>{title}</h1>
