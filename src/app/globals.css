@@ -9492,3 +9492,21 @@ summary:focus-visible {
   width: max-content;
   max-width: 100%;
 }
+
+.featured-home .continue-watching-section {
+  padding: 10px 12px 7px;
+}
+
+.featured-home .continue-watching-heading {
+  margin-bottom: 8px;
+}
+
+.featured-home .continue-watching-card {
+  flex-basis: clamp(220px, 22vw, 300px);
+}
+
+@media (max-width: 700px) {
+  .featured-home .continue-watching-card {
+    flex-basis: min(260px, 78vw);
+  }
+}
