@@ -9481,3 +9481,14 @@ summary:focus-visible {
     padding-top: 0;
   }
 }
+
+.featured-home .continue-watching-section {
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  margin: 18px auto 22px;
+}
+
+.featured-home .continue-watching-row {
+  width: max-content;
+  max-width: 100%;
+}
