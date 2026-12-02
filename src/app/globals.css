@@ -9105,3 +9105,23 @@ summary:focus-visible {
     margin-top: 26px;
   }
 }
+
+.profile-shell-member .profile-primary-button,
+.profile-shell-member .profile-primary-button:hover {
+  border: 0;
+  background: #f5f5f5;
+  color: #141414;
+  box-shadow: none;
+}
+
+.profile-shell-member .profile-primary-button:hover:not(:disabled) {
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.profile-shell-member .profile-primary-button:disabled {
+  background: #f5f5f5;
+  color: #777;
+  opacity: 1;
+  cursor: not-allowed;
+}
