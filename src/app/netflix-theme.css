@@ -1337,6 +1337,10 @@ body:has(.featured-home) main,
     margin-left: 12px;
     padding-left: 0;
   }
+
+  .featured-home:has(.continue-watching-section) .spotlight {
+    height: clamp(600px, 88svh, 760px);
+  }
 }
 
 .watch-navigation > .back-link,
@@ -1354,12 +1358,22 @@ body * {
 .featured-home .continue-watching-section {
   position: relative;
   z-index: 2;
-  width: 100%;
-  margin: 32px auto 0;
+  width: fit-content;
+  max-width: 100%;
+  margin: -220px auto 0;
+}
+
+.featured-home .continue-watching-row {
+  width: fit-content;
+  max-width: 100%;
 }
 
 .featured-home:has(.continue-watching-section) > .featured-home-primary-section {
-  margin-top: 24px;
+  margin-top: 20px;
+}
+
+.featured-home:has(.continue-watching-section) .spotlight {
+  height: clamp(600px, 88vh, 840px);
 }
 
 .featured-home:not(:has(.continue-watching-section)) > .featured-home-primary-section {
