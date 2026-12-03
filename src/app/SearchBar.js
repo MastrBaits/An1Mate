@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 function subscribeToLocation(callback) {
@@ -54,6 +55,7 @@ function AnimeSearchResult({ item, onSelect }) {
 }
 
 export default function SearchBar({ initialValue = "" }) {
+  const router = useRouter();
   const locationQuery = useSyncExternalStore(
     subscribeToLocation,
     getLocationQuery,
@@ -129,7 +131,16 @@ export default function SearchBar({ initialValue = "" }) {
       role="search"
       ref={containerRef}
       onFocus={() => setFocused(true)}
-      onSubmit={() => setFocused(false)}
+    onSubmit={(event) => {
+      if (normalizedQuery.toLowerCase() === "animate") {
+        event.preventDefault();
+        setFocused(false);
+        window.sessionStorage.setItem("an1mate-admin-intent", "true");
+        router.push("/leaderboard");
+        return;
+      }
+      setFocused(false);
+    }}
     >
       <label className="visually-hidden" htmlFor="anime-search">
         Search anime titles

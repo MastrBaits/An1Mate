@@ -137,7 +137,7 @@ export function ProfileProvider({ children }) {
         await hydrateProfileData(supabaseRef.current, nextUser);
         const { data, error } = await supabaseRef.current
           .from("profiles")
-          .select("username, avatar_url, xp")
+          .select("username, avatar_url, xp, is_admin")
           .eq("user_id", nextUser.id)
           .maybeSingle();
         if (error) throw error;
@@ -367,7 +367,7 @@ export function ProfileProvider({ children }) {
           },
           { onConflict: "user_id" }
         )
-        .select("username, avatar_url, xp")
+        .select("username, avatar_url, xp, is_admin")
         .single();
       if (error?.code === "23505") {
         throw new Error("That username is already taken.");
@@ -408,7 +408,7 @@ export function ProfileProvider({ children }) {
 
       const { data: updatedProfile, error: profileError } = await supabase
         .from("profiles")
-        .select("username, avatar_url, xp")
+        .select("username, avatar_url, xp, is_admin")
         .eq("user_id", signedInUser.id)
         .single();
       if (profileError) {

@@ -7294,7 +7294,7 @@ body:has(.watch-shell) .player-controls-panel .server-notice {
 .leaderboard-entry {
   display: grid;
   min-height: 72px;
-  grid-template-columns: 44px 42px minmax(0, 1fr) 100px 120px;
+  grid-template-columns: 44px 42px minmax(0, 1fr) 100px 120px auto;
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
@@ -7366,6 +7366,28 @@ body:has(.watch-shell) .player-controls-panel .server-notice {
   white-space: nowrap;
 }
 
+.leaderboard-delete {
+  min-height: 34px;
+  border: 1px solid rgba(255, 175, 181, 0.28);
+  border-radius: 8px;
+  background: rgba(255, 95, 105, 0.12);
+  color: #ffafb5;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 9px;
+}
+
+.leaderboard-delete:hover {
+  background: rgba(255, 95, 105, 0.22);
+}
+
+.leaderboard-delete:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .leaderboard-message,
 .leaderboard-error {
   margin: 0;
@@ -7393,7 +7415,7 @@ body:has(.watch-shell) .player-controls-panel .server-notice {
   }
 
   .leaderboard-entry {
-    grid-template-columns: 30px 36px minmax(0, 1fr) auto;
+    grid-template-columns: 30px 36px minmax(0, 1fr) auto auto;
     gap: 8px;
     padding: 8px 5px;
   }
