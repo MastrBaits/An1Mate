@@ -1,11 +1,12 @@
 import "./globals.css";
+import "./netflix-theme.css";
 import { Analytics } from "@vercel/analytics/next";
-import { Arimo } from "next/font/google";
+import { Inter } from "next/font/google";
 import Script from "next/script";
 import { ProfileProvider } from "./ProfileProvider";
 import SiteHeader from "./SiteHeader";
 
-const arimo = Arimo({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"] });
 const ENABLE_POPUNDER_ADS = false;
 
 export const metadata = {
@@ -23,7 +24,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={arimo.className}>
+      <body className={inter.className}>
         <ProfileProvider>
           <SiteHeader />
           {children}

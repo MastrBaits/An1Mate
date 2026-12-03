@@ -30,15 +30,16 @@ export default function AnimeCard({ item }) {
             height={513}
             sizes="(max-width: 640px) 42vw, (max-width: 1000px) 22vw, 190px"
           />
+          <span className="poster-play" aria-hidden="true">▶</span>
+        </div>
+        <div className="poster-title">{name}</div>
+        <div className="poster-meta">
           {rating > 0 && (
             <span className="poster-rating" aria-label={`Rated ${rating.toFixed(1)} out of 10`}>
               <span aria-hidden="true">★</span> {rating.toFixed(1)}
             </span>
           )}
-          <span className="poster-play" aria-hidden="true">▶</span>
-        </div>
-        <div className="poster-title">{name}</div>
-        <div className="poster-meta">
+          {rating > 0 && <span className="poster-meta-dot" aria-hidden="true">·</span>}
           <span>{year || "Anime"}</span>
           <span className="poster-meta-dot" aria-hidden="true">·</span>
           <span>{savedItem.format}</span>

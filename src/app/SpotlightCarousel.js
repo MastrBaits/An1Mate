@@ -91,10 +91,6 @@ export default function SpotlightCarousel({ slides }) {
         />
       )}
       <div className="spotlight-content" key={activeSlide.id}>
-        <div className="spotlight-kicker">
-          <span className="live-dot" aria-hidden="true" />
-          Featured today
-        </div>
         <h1>{activeSlide.title}</h1>
         <div className="spotlight-meta" aria-label="Anime details">
           {activeSlide.rating > 0 && (
@@ -109,7 +105,7 @@ export default function SpotlightCarousel({ slides }) {
         <p>{activeSlide.overview}</p>
         <div className="spotlight-actions">
           <Link className="button-primary" href={activeSlide.watchHref || activeSlide.href}>
-            <span aria-hidden="true">▶</span> Play
+            <span aria-hidden="true">▶</span> Watch now
           </Link>
           <span className="spotlight-list-action">
             <AddToMyListButton
