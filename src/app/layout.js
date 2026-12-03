@@ -15,6 +15,9 @@ export const metadata = {
   },
   description:
     "Discover popular anime series and films, find your next favorite, and choose between Sub and Dub playback.",
+  icons: {
+    icon: "/favicon.png",
+  },
 };
 
 export default function RootLayout({ children }) {
