@@ -1351,6 +1351,21 @@ body * {
   color: #fff !important;
 }
 
+.featured-home .continue-watching-section {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin: 32px auto 0;
+}
+
+.featured-home:has(.continue-watching-section) > .featured-home-primary-section {
+  margin-top: 24px;
+}
+
+.featured-home:not(:has(.continue-watching-section)) > .featured-home-primary-section {
+  margin-top: 32px;
+}
+
 .button-primary,
 .button-primary:hover,
 .profile-shell .profile-primary-button,
