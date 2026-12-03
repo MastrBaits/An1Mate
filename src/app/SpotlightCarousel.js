@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import AddToMyListButton from "./AddToMyListButton";
 
-export default function SpotlightCarousel({ slides }) {
+export default function SpotlightCarousel({ slides, children }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [previousSlide, setPreviousSlide] = useState(null);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -131,6 +131,7 @@ export default function SpotlightCarousel({ slides }) {
           </a>
         </div>
       </div>
+      {children}
     </section>
   );
 }

@@ -432,9 +432,13 @@ export default async function Home({ searchParams }) {
 
   return (
     <main className={`site-shell home-shell${q ? "" : " featured-home"}`} id="top">
-      {spotlightShows.length > 0 && <SpotlightCarousel slides={spotlightShows} />}
-
-      {!q && <ContinueWatching />}
+      {spotlightShows.length > 0 ? (
+        <SpotlightCarousel slides={spotlightShows}>
+          {!q && <ContinueWatching />}
+        </SpotlightCarousel>
+      ) : (
+        !q && <ContinueWatching />
+      )}
 
       <section className={`catalog-section${q ? "" : " featured-home-primary-section"}`}>
         <div className="section-heading">

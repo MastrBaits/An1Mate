@@ -1339,7 +1339,8 @@ body:has(.featured-home) main,
   }
 
   .featured-home:has(.continue-watching-section) .spotlight {
-    height: clamp(600px, 88svh, 760px);
+    min-height: clamp(680px, 88svh, 840px);
+    padding: 24px 0;
   }
 }
 
@@ -1359,8 +1360,9 @@ body * {
   position: relative;
   z-index: 2;
   width: fit-content;
-  max-width: 100%;
-  margin: -220px auto 0;
+  max-width: calc(100% - 48px);
+  margin: 0 auto;
+  align-self: end;
 }
 
 .featured-home .continue-watching-row {
@@ -1373,7 +1375,16 @@ body * {
 }
 
 .featured-home:has(.continue-watching-section) .spotlight {
-  height: clamp(600px, 88vh, 840px);
+  display: grid;
+  height: auto;
+  min-height: clamp(760px, 88vh, 960px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 32px 0 24px;
+}
+
+.featured-home:has(.continue-watching-section) .spotlight-content {
+  justify-self: start;
 }
 
 .featured-home:not(:has(.continue-watching-section)) > .featured-home-primary-section {
